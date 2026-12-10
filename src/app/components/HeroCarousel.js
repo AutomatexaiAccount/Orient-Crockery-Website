@@ -128,16 +128,17 @@ export default function HeroCarousel() {
         .hero-banner-image-wrapper {
           position: relative;
           width: 100%;
-          height: 500px; /* Reduced Fixed Desktop Box */
+          height: 520px;
           display: flex;
-          align-items: flex-start; /* Attach to top header */
+          align-items: center;
           justify-content: center;
-          background-color: #f8fafc;
+          background-color: #FAF8F5;
+          overflow: hidden;
         }
         .banner-img {
-          max-width: 100%;
-          max-height: 100%;
-          object-fit: contain;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
           display: block;
         }
 

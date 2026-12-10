@@ -95,33 +95,35 @@ export default function Home() {
     <main style={{ marginTop: "60px" }}>
       <HeroCarousel />
 
-      {/* Trust Anchors */}
-      <section className="section" style={{ padding: "3rem 6%", borderBottom: "1px solid var(--border)" }}>
+      {/* Trust Strip */}
+      <section className="section" style={{ padding: "2.5rem 6%", borderBottom: "1px solid var(--border)", backgroundColor: "#FFFFFF" }}>
         <div style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-          gap: "2rem",
-          textAlign: "center"
+          gap: "1.75rem",
+          textAlign: "center",
+          maxWidth: "1200px",
+          margin: "0 auto"
         }}>
           <div>
-            <i className="fa-solid fa-hands-holding" style={{ fontSize: "1.8rem", color: "var(--primary)", marginBottom: "1rem" }}></i>
-            <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.2rem", marginBottom: "0.5rem" }}>Artisanal Craft</h4>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Handmade details by local craftsmen</p>
+            <i className="fa-solid fa-truck-fast" style={{ fontSize: "1.6rem", color: "var(--primary)", marginBottom: "0.75rem" }}></i>
+            <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.15rem", marginBottom: "0.35rem" }}>Free Shipping</h4>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Safe doorstep delivery with fragile care</p>
           </div>
           <div>
-            <i className="fa-solid fa-shield-halved" style={{ fontSize: "1.8rem", color: "var(--primary)", marginBottom: "1rem" }}></i>
-            <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.2rem", marginBottom: "0.5rem" }}>Food Safe &amp; Lead-Free</h4>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Premium clay &amp; organic finishes</p>
+            <i className="fa-solid fa-shield-halved" style={{ fontSize: "1.6rem", color: "var(--primary)", marginBottom: "0.75rem" }}></i>
+            <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.15rem", marginBottom: "0.35rem" }}>Secure Payment</h4>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>100% protected &amp; encrypted checkout</p>
           </div>
           <div>
-            <i className="fa-solid fa-check-double" style={{ fontSize: "1.8rem", color: "var(--primary)", marginBottom: "1rem" }}></i>
-            <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.2rem", marginBottom: "0.5rem" }}>Hospitality Grade</h4>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Durable, microwave &amp; dishwasher safe</p>
+            <i className="fa-solid fa-rotate-left" style={{ fontSize: "1.6rem", color: "var(--primary)", marginBottom: "0.75rem" }}></i>
+            <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.15rem", marginBottom: "0.35rem" }}>Easy Returns</h4>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Hassle-free replacement for transit damage</p>
           </div>
           <div>
-            <i className="fa-solid fa-truck-fast" style={{ fontSize: "1.8rem", color: "var(--primary)", marginBottom: "1rem" }}></i>
-            <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.2rem", marginBottom: "0.5rem" }}>Secure Delivery</h4>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>BlueDart courier with fragile insurance</p>
+            <i className="fa-solid fa-building" style={{ fontSize: "1.6rem", color: "var(--primary)", marginBottom: "0.75rem" }}></i>
+            <h4 style={{ fontFamily: "var(--font-serif)", fontSize: "1.15rem", marginBottom: "0.35rem" }}>Bulk &amp; Corporate Orders</h4>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Custom gifting &amp; hospitality solutions</p>
           </div>
         </div>
       </section>
@@ -129,16 +131,15 @@ export default function Home() {
       {/* Hot Deals Showcase */}
       {products.some(p => p.is_hot_deal) && (
         <section id="hot-deals" className="section" style={{ 
-          background: "linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%)", 
-          borderTop: "2px solid #f43f5e",
-          borderBottom: "2px solid #f43f5e",
-          paddingTop: "4rem",
-          paddingBottom: "4rem",
-          boxShadow: "inset 0 0 40px rgba(244, 63, 94, 0.1)"
+          background: "#EFE6D8", 
+          borderTop: "1px solid var(--border)",
+          borderBottom: "1px solid var(--border)",
+          paddingTop: "3.5rem",
+          paddingBottom: "3.5rem"
         }}>
           <div className="section-header">
-            <p className="section-subtitle" style={{ color: "#e11d48", fontWeight: "700", letterSpacing: "3px" }}>💥 EXCLUSIVE FLASH SALE</p>
-            <h2 className="section-title" style={{ fontSize: "2.5rem", color: "#881337", textShadow: "0px 2px 4px rgba(225, 29, 72, 0.1)" }}>🔥 Today's Hot Deals</h2>
+            <p className="section-subtitle" style={{ color: "var(--sale)", fontWeight: "700", letterSpacing: "2px" }}>EXCLUSIVE FLASH SALE</p>
+            <h2 className="section-title" style={{ color: "var(--text)" }}>Today&apos;s Hot Deals</h2>
           </div>
           <div className="product-grid">
             {products.filter(p => p.is_hot_deal).slice(0, 8).map((product) => {

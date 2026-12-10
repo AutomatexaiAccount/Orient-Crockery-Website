@@ -167,7 +167,7 @@ export default function ProductDetailPage() {
 
   return (
     <main style={{ marginTop: "60px", paddingBottom: "40px" }}>
-      <div className="container" style={{ paddingTop: "20px" }}>
+      <div className="container product-detail-page" style={{ paddingTop: "20px" }}>
         
         {/* Sleek Navigation */}
         <div style={{ marginBottom: "1.5rem", display: "flex", alignItems: "center", gap: "8px" }}>
@@ -221,34 +221,34 @@ export default function ProductDetailPage() {
           
           <div className="modal-content-side" style={{ flex: "1 1 400px", maxWidth: "100%" }}>
             <div className="modal-header" style={{ marginBottom: "1rem", borderBottom: "none", paddingBottom: 0 }}>
-              <span className="modal-meta-label">
+              <span className="modal-meta-label category-pill">
                 <i className="fa-solid fa-gem" style={{ fontSize: "0.75rem", marginRight: "4px" }}></i>
                 {selectedProduct.department}
               </span>
-              <h1 className="modal-title" style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>{selectedProduct.name}</h1>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "1rem" }}>
-                <span className="product-price" style={{ fontSize: "1.5rem" }}>₹{selectedProduct.price.toFixed(2)}</span>
+              <h1 className="modal-title" style={{ fontSize: "clamp(28px, 4vw, 40px)", lineHeight: 1.15, marginBottom: "0.5rem", overflowWrap: "anywhere" }}>{selectedProduct.name}</h1>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "8px", marginBottom: "0.5rem" }}>
+                <span className="product-price" style={{ fontSize: "1.6rem", fontWeight: 700, color: "var(--text)" }}>₹{selectedProduct.price.toFixed(2)}</span>
                 {selectedProduct.mrp && selectedProduct.mrp > selectedProduct.price && (
                   <>
-                    <span style={{ fontSize: "1.1rem", color: "#94a3b8", textDecoration: "line-through", fontWeight: "500" }}>
+                    <span style={{ fontSize: "1rem", color: "var(--text-muted)", textDecoration: "line-through", fontWeight: "500" }}>
                       ₹{selectedProduct.mrp.toFixed(2)}
                     </span>
-                    <span style={{ backgroundColor: "#10b981", color: "#fff", padding: "3px 8px", borderRadius: "4px", fontSize: "0.8rem", fontWeight: "bold" }}>
+                    <span style={{ backgroundColor: "var(--sale)", color: "#fff", padding: "3px 10px", borderRadius: "999px", fontSize: "0.78rem", fontWeight: "700", whiteSpace: "nowrap" }}>
                       {Math.round(((selectedProduct.mrp - selectedProduct.price) / selectedProduct.mrp) * 100)}% OFF
                     </span>
                   </>
                 )}
-                {selectedProduct.stockStatus !== 'Out of Stock' && selectedProduct.stock > 0 && selectedProduct.stock <= 3 && (
-                  <span style={{ color: '#d32f2f', fontSize: '0.85rem', fontWeight: 'bold' }}>
-                    🔥 Only {selectedProduct.stock} left
-                  </span>
-                )}
                 {selectedProduct.is_hot_deal && (
-                  <span style={{ backgroundColor: "#ef4444", color: "#fff", padding: "3px 8px", borderRadius: "4px", fontSize: "0.8rem", fontWeight: "bold" }}>
-                    🔥 Hot Deal
+                  <span style={{ backgroundColor: "var(--sale)", color: "#fff", padding: "3px 10px", borderRadius: "999px", fontSize: "0.78rem", fontWeight: "700", whiteSpace: "nowrap" }}>
+                    Hot Deal
                   </span>
                 )}
               </div>
+              {selectedProduct.stockStatus !== 'Out of Stock' && selectedProduct.stock > 0 && selectedProduct.stock <= 3 && (
+                <div style={{ color: 'var(--sale)', fontSize: '0.85rem', fontWeight: '700', marginBottom: '0.75rem' }}>
+                  Only {selectedProduct.stock} left
+                </div>
+              )}
               {/* Size / Option Variants */}
               {variations.length > 0 ? (
                 <div style={{ marginTop: "1rem" }}>
@@ -287,9 +287,9 @@ export default function ProductDetailPage() {
                     <button style={{
                       padding: "8px 16px",
                       borderRadius: "8px",
-                      border: "2px solid #10b981",
-                      backgroundColor: "#ecfdf5",
-                      color: "#047857",
+                      border: "2px solid var(--primary)",
+                      backgroundColor: "#F3E6D2",
+                      color: "var(--primary)",
                       fontWeight: "600",
                       fontSize: "0.85rem",
                       cursor: "default"
@@ -299,7 +299,7 @@ export default function ProductDetailPage() {
               )}
 
               {/* Cart Actions */}
-              <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "1.5rem", marginBottom: "2rem" }}>
+              <div className="purchase-actions-row" style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "1.5rem", marginBottom: "2rem" }}>
                 <div style={{ display: "flex", alignItems: "center", border: "1px solid #e2e8f0", borderRadius: "8px", overflow: "hidden", height: "48px" }}>
                   <button 
                     style={{ width: "40px", height: "100%", background: "#fff", border: "none", cursor: "pointer", fontSize: "1.2rem", color: "#64748b" }}
@@ -315,10 +315,10 @@ export default function ProductDetailPage() {
                   style={{
                     flex: 1,
                     height: "48px",
-                    background: "#0f172a",
-                    color: "#fff",
+                    background: "var(--primary)",
+                    color: "var(--bg)",
                     border: "none",
-                    borderRadius: "8px",
+                    borderRadius: "999px",
                     fontWeight: "600",
                     fontSize: "1rem",
                     cursor: selectedProduct.stock <= 0 || selectedProduct.stockStatus === 'Out of Stock' ? "not-allowed" : "pointer",
@@ -337,7 +337,7 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Trust Badges */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", marginBottom: "2rem" }}>
+              <div className="trust-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", marginBottom: "2rem" }}>
                 <div style={{ border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 8px", textAlign: "center", backgroundColor: "#fff", boxShadow: "0 2px 4px rgba(0,0,0,0.02)" }}>
                   <i className="fa-solid fa-truck-fast" style={{ fontSize: "1.2rem", color: "#0f172a", marginBottom: "8px" }}></i>
                   <div style={{ fontSize: "0.75rem", fontWeight: "700", color: "#0f172a", lineHeight: "1.2" }}>Fast delivery</div>

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export default function AnnouncementBar() {
-  const [emblaRef] = useEmblaCarousel({ loop: true, watchDrag: false }, [
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, watchDrag: false }, [
     Autoplay({ delay: 4000, stopOnInteraction: false }),
   ]);
   const [data, setData] = useState({ enabled: false, announcements: [] });
@@ -40,12 +40,22 @@ export default function AnnouncementBar() {
 
   return (
     <div className="announcement-bar">
+      {data.announcements.length > 1 && (
+        <button
+          type="button"
+          onClick={() => emblaApi && emblaApi.scrollPrev()}
+          aria-label="Previous announcement"
+          className="ann-arrow ann-prev"
+        >
+          &#8249;
+        </button>
+      )}
       <div className="embla" ref={emblaRef}>
         <div className="embla__container">
           {data.announcements.map((ann, idx) => (
             <div className="embla__slide" key={idx}>
               {ann.link ? (
-                <Link href={ann.link} className="announcement-text">
+                <Link href={ann.link} className="announcement-text announcement-link">
                   {ann.text}
                 </Link>
               ) : (
@@ -55,24 +65,55 @@ export default function AnnouncementBar() {
           ))}
         </div>
       </div>
+      {data.announcements.length > 1 && (
+        <button
+          type="button"
+          onClick={() => emblaApi && emblaApi.scrollNext()}
+          aria-label="Next announcement"
+          className="ann-arrow ann-next"
+        >
+          &#8250;
+        </button>
+      )}
 
       <style jsx>{`
         .announcement-bar {
-          background-color: #8fb2a6; /* Chumbak style subtle green/teal */
-          background: linear-gradient(90deg, #7c9f93 0%, #8fb2a6 50%, #7c9f93 100%);
-          color: #ffffff;
-          padding: 8px 0;
+          background-color: #2A1F1A;
+          color: #F7F1E8;
+          padding: 7px 40px;
           text-align: center;
-          font-size: 0.85rem;
-          font-weight: 600;
-          letter-spacing: 1px;
-          text-transform: uppercase;
+          font-size: 0.8rem;
+          font-weight: 500;
+          letter-spacing: 0.4px;
           z-index: 100;
           position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
+        .ann-arrow {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          background: transparent;
+          border: none;
+          color: #ffffff;
+          font-size: 1.25rem;
+          line-height: 1;
+          cursor: pointer;
+          padding: 2px 8px;
+          opacity: 0.85;
+          transition: opacity 0.2s;
+        }
+        .ann-arrow:hover {
+          opacity: 1;
+        }
+        .ann-prev { left: 10px; }
+        .ann-next { right: 10px; }
         .embla {
           overflow: hidden;
-          max-width: 800px;
+          max-width: 820px;
+          width: 100%;
           margin: 0 auto;
         }
         .embla__container {
@@ -88,15 +129,22 @@ export default function AnnouncementBar() {
         .announcement-text {
           color: #ffffff;
           text-decoration: none;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
           transition: opacity 0.2s;
         }
+        .announcement-link {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
         .announcement-text:hover {
-          opacity: 0.8;
+          opacity: 0.85;
         }
         @media (max-width: 768px) {
           .announcement-bar {
-            font-size: 0.75rem;
-            padding: 10px 10px;
+            font-size: 0.72rem;
+            padding: 7px 32px;
           }
         }
       `}</style>
