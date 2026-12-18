@@ -32,7 +32,7 @@ export default function CheckoutPage() {
   const [shippingPincode, setShippingPincode] = useState("");
   const [giftPackaging, setGiftPackaging] = useState("standard"); // 'standard' | 'gift'
   const [giftWrapFee, setGiftWrapFee] = useState(50);
-  
+
   const [sameAsShipping, setSameAsShipping] = useState(true);
   const [billingStreet, setBillingStreet] = useState("");
   const [billingArea, setBillingArea] = useState("Vaishali Nagar");
@@ -69,9 +69,9 @@ export default function CheckoutPage() {
   useEffect(() => {
     const currentShipping = deliveryMethod === "pickup" ? 0 : baseShippingFee;
     setShippingFee(currentShipping);
-    
-    // Recalculate grand total including gift wrapping if selected
-    const activeGiftCharge = giftPackaging === "gift" ? giftWrapFee : 0;
+
+    // Recalculate grand total including per-item gift wrapping from cart
+    const activeGiftCharge = cart.reduce((sum, item) => sum + (item.giftWrap ? giftWrapFee * (item.quantity || 1) : 0), 0);
     const cartSubtotal = cart.reduce((sum, item) => {
       const rate = (item.gst !== undefined && item.gst !== null && item.gst !== '') ? parseFloat(item.gst) : 0;
       const itemTotalExclusive = item.price * item.quantity;
@@ -87,7 +87,7 @@ export default function CheckoutPage() {
     if (user) {
       if (user.email) setEmail(user.email);
       if (user.user_metadata?.full_name) setName(user.user_metadata.full_name);
-      
+
       // Phone from user_metadata (added now) or standard auth phone
       const userPhone = user.user_metadata?.phone || user.phone;
       if (userPhone) setPhone(userPhone);
@@ -100,7 +100,7 @@ export default function CheckoutPage() {
 
   // Compute subtotal and GST details item by item
   const subtotalBase = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  
+
   // Tax calculations
   const taxItems = cart.map(item => {
     const rate = (item.gst !== undefined && item.gst !== null && item.gst !== '') ? parseFloat(item.gst) : 0;
@@ -161,7 +161,7 @@ export default function CheckoutPage() {
             const addr = data.address;
             const streetLine = [addr.building, addr.road].filter(Boolean).join(", ");
             setStreet(streetLine || data.display_name || "");
-            
+
             // Try to match area
             const detectedArea = addr.suburb || addr.neighbourhood || addr.residential || "";
             if (detectedArea) {
@@ -189,7 +189,7 @@ export default function CheckoutPage() {
   const handleCOD = async () => {
     setCheckoutPhase("paying");
     setPaymentStatus("Processing Cash on Delivery Order...");
-    
+
     // Call our secure backend to create order in DB
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -197,11 +197,11 @@ export default function CheckoutPage() {
 
       const res = await fetch("/api/orders/create", {
         method: "POST",
-        headers: { 
+        headers: {
           "Content-Type": "application/json",
           ...(token ? { "Authorization": `Bearer ${token}` } : {})
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           items: cart,
           couponCode: promoCode || null,
           shippingFee: shippingFee,
@@ -214,18 +214,18 @@ export default function CheckoutPage() {
             deliveryMethod: deliveryMethod,
             giftPackaging: giftPackaging,
             giftWrapFee: giftPackaging === "gift" ? giftWrapFee : 0,
-            shippingAddress: { 
-              street: deliveryMethod === "pickup" ? (street || "Store Self Pickup") : street, 
-              area: deliveryMethod === "pickup" ? "Vaishali Nagar" : area, 
-              city: 'Jaipur', 
-              state: 'Rajasthan', 
-              pincode: deliveryMethod === "pickup" ? (shippingPincode || "302021") : shippingPincode, 
+            shippingAddress: {
+              street: deliveryMethod === "pickup" ? (street || "Store Self Pickup") : street,
+              area: deliveryMethod === "pickup" ? "Vaishali Nagar" : area,
+              city: 'Jaipur',
+              state: 'Rajasthan',
+              pincode: deliveryMethod === "pickup" ? (shippingPincode || "302021") : shippingPincode,
               raw_text: deliveryMethod === "pickup" ? "Self Pickup from Store - Orient Crockeries, Vaishali Nagar, Jaipur" : `${street}, ${area}, Jaipur, Rajasthan - ${shippingPincode}`,
               delivery_method: deliveryMethod,
               gift_packaging: giftPackaging
             },
-            billingAddress: sameAsShipping ? 
-              { street, area, city: 'Jaipur', state: 'Rajasthan', pincode: shippingPincode } : 
+            billingAddress: sameAsShipping ?
+              { street, area, city: 'Jaipur', state: 'Rajasthan', pincode: shippingPincode } :
               { street: billingStreet, area: billingArea, city: 'Jaipur', state: 'Rajasthan', pincode: billingPincode }
           }
         }),
@@ -246,7 +246,7 @@ export default function CheckoutPage() {
   const initializeRazorpay = async () => {
     setCheckoutPhase("paying");
     setPaymentStatus("Initializing Secure Payment Interface...");
-    
+
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData?.session?.access_token;
@@ -254,11 +254,11 @@ export default function CheckoutPage() {
       // Create order securely via backend
       const res = await fetch("/api/orders/create", {
         method: "POST",
-        headers: { 
+        headers: {
           "Content-Type": "application/json",
           ...(token ? { "Authorization": `Bearer ${token}` } : {})
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           items: cart,
           couponCode: promoCode || null,
           shippingFee: shippingFee,
@@ -268,32 +268,32 @@ export default function CheckoutPage() {
             name, email, phone,
             deliveryMethod: deliveryMethod,
             giftPackaging: giftPackaging,
-            shippingAddress: { 
-              street: deliveryMethod === "pickup" ? (street || "Store Self Pickup") : street, 
-              area: deliveryMethod === "pickup" ? "Vaishali Nagar" : area, 
-              city: 'Jaipur', 
-              state: 'Rajasthan', 
-              pincode: deliveryMethod === "pickup" ? (shippingPincode || "302021") : shippingPincode, 
+            shippingAddress: {
+              street: deliveryMethod === "pickup" ? (street || "Store Self Pickup") : street,
+              area: deliveryMethod === "pickup" ? "Vaishali Nagar" : area,
+              city: 'Jaipur',
+              state: 'Rajasthan',
+              pincode: deliveryMethod === "pickup" ? (shippingPincode || "302021") : shippingPincode,
               raw_text: deliveryMethod === "pickup" ? "Self Pickup from Store - Orient Crockeries, Vaishali Nagar, Jaipur" : `${street}, ${area}, Jaipur, Rajasthan - ${shippingPincode}`,
               delivery_method: deliveryMethod,
               gift_packaging: giftPackaging
             },
-            billingAddress: sameAsShipping ? 
-              { street, area, city: 'Jaipur', state: 'Rajasthan', pincode: shippingPincode } : 
+            billingAddress: sameAsShipping ?
+              { street, area, city: 'Jaipur', state: 'Rajasthan', pincode: shippingPincode } :
               { street: billingStreet, area: billingArea, city: 'Jaipur', state: 'Rajasthan', pincode: billingPincode }
           }
         }),
       });
-      
+
       const order = await res.json();
-      
+
       if (!order.success) {
         console.warn("Backend order creation failed.", order.message);
         alert("Payment initialization failed. Please try again.");
         setCheckoutPhase("payment_selection");
         return;
       }
-      
+
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_YourKeyHere', // Replace with real key
         amount: order.amount,
@@ -308,11 +308,11 @@ export default function CheckoutPage() {
             const verifyRes = await fetch("/api/payment/verify", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ 
-                razorpay_order_id: response.razorpay_order_id, 
-                razorpay_payment_id: response.razorpay_payment_id, 
-                razorpay_signature: response.razorpay_signature, 
-                order_db_id: order.order.id 
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                order_db_id: order.order.id
               })
             });
             const verifyData = await verifyRes.json();
@@ -329,7 +329,7 @@ export default function CheckoutPage() {
         },
         prefill: { name, email, contact: phone },
         theme: { color: "#18181b" },
-        modal: { ondismiss: function() { setCheckoutPhase("payment_selection"); } }
+        modal: { ondismiss: function () { setCheckoutPhase("payment_selection"); } }
       };
 
       const rzp1 = new window.Razorpay(options);
@@ -426,61 +426,70 @@ export default function CheckoutPage() {
           {/* Shipping Form */}
           <div className="checkout-card" style={{ minWidth: 0 }}>
             {/* Fulfillment Choice: Home Delivery vs Self Pickup */}
-            <div style={{ marginBottom: "1.5rem", padding: "1rem", background: "linear-gradient(135deg, #fdfbf7 0%, #f4eee2 100%)", borderRadius: "12px", border: "1.5px solid #d4af37", boxShadow: "0 4px 15px rgba(212, 175, 55, 0.08)", minWidth: 0 }}>
-              <span className="form-label" style={{ marginBottom: "0.8rem", display: "block", fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "1px", color: "var(--primary)", fontWeight: "700" }}>
-                Select Delivery Mode
+            <div style={{ marginBottom: "1.5rem", padding: "1.15rem", background: "linear-gradient(135deg, #fffdf9 0%, #f7f1e3 100%)", borderRadius: "16px", border: "1.5px solid #d4af37", boxShadow: "0 8px 24px rgba(184, 134, 11, 0.1)", minWidth: 0 }}>
+              <span className="form-label" style={{ marginBottom: "0.9rem", display: "flex", alignItems: "center", gap: "8px", fontSize: "0.82rem", textTransform: "uppercase", letterSpacing: "1.2px", color: "#92400e", fontWeight: "800" }}>
+                <i className="fa-solid fa-box-archive" style={{ color: "#b45309" }}></i> Select Delivery Mode
               </span>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "10px", minWidth: 0 }}>
-                <div 
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "12px", minWidth: 0 }}>
+                <div
                   onClick={() => setDeliveryMethod("delivery")}
                   style={{
-                    padding: "0.85rem",
-                    borderRadius: "10px",
-                    border: deliveryMethod === "delivery" ? "2px solid var(--primary)" : "1px solid #d1d5db",
-                    background: deliveryMethod === "delivery" ? "#ffffff" : "#f9fafb",
-                    boxShadow: deliveryMethod === "delivery" ? "0 4px 12px rgba(184, 134, 11, 0.15)" : "none",
+                    padding: "1rem",
+                    borderRadius: "12px",
+                    border: deliveryMethod === "delivery" ? "2px solid #b45309" : "1.5px solid #e2e8f0",
+                    background: deliveryMethod === "delivery" ? "#ffffff" : "#f8fafc",
+                    boxShadow: deliveryMethod === "delivery" ? "0 6px 16px rgba(180, 83, 9, 0.14)" : "none",
                     cursor: "pointer",
                     transition: "all 0.2s ease",
                     display: "flex",
                     flexDirection: "column",
-                    gap: "5px",
+                    gap: "6px",
                     minWidth: 0,
                     wordBreak: "break-word"
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" }}>
-                    <span style={{ fontWeight: "700", color: "#111", fontSize: "0.9rem", display: "inline-flex", alignItems: "center" }}>
-                      <i className="fa-solid fa-truck-fast" style={{ color: "var(--primary)", marginRight: "6px" }}></i> Home Delivery
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" }}>
+                    <span style={{ fontWeight: "800", color: "#0f172a", fontSize: "0.96rem", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ width: "28px", height: "28px", borderRadius: "8px", background: "#fef3c7", color: "#b45309", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem", flexShrink: 0 }}>
+                        <i className="fa-solid fa-truck-fast"></i>
+                      </span>
+                      <strong>Home Delivery</strong>
                     </span>
-                    <input type="radio" name="deliveryMethodRadio" checked={deliveryMethod === "delivery"} onChange={() => setDeliveryMethod("delivery")} style={{ flexShrink: 0 }} />
+                    <input type="radio" name="deliveryMethodRadio" checked={deliveryMethod === "delivery"} onChange={() => setDeliveryMethod("delivery")} style={{ flexShrink: 0, accentColor: "#b45309", width: "16px", height: "16px" }} />
                   </div>
-                  <span style={{ fontSize: "0.75rem", color: "#555", lineHeight: "1.3" }}>Delivered to address. Charges communicated if applicable.</span>
+                  <span style={{ fontSize: "0.78rem", color: "#92400e", background: "#fef3c7", border: "1px solid #fde68a", padding: "5px 9px", borderRadius: "8px", fontWeight: "700", lineHeight: "1.4", display: "inline-block" }}>
+                    <i className="fa-solid fa-circle-info" style={{ marginRight: "5px", color: "#b45309" }}></i>
+                    Delivered to your doorstep. Charges communicated if applicable.
+                  </span>
                 </div>
 
-                <div 
+                <div
                   onClick={() => setDeliveryMethod("pickup")}
                   style={{
-                    padding: "0.85rem",
-                    borderRadius: "10px",
-                    border: deliveryMethod === "pickup" ? "2px solid #2e7d32" : "1px solid #d1d5db",
-                    background: deliveryMethod === "pickup" ? "#f1f8e9" : "#f9fafb",
-                    boxShadow: deliveryMethod === "pickup" ? "0 4px 12px rgba(46, 125, 50, 0.15)" : "none",
+                    padding: "1rem",
+                    borderRadius: "12px",
+                    border: deliveryMethod === "pickup" ? "2px solid #15803d" : "1.5px solid #e2e8f0",
+                    background: deliveryMethod === "pickup" ? "#f0fdf4" : "#f8fafc",
+                    boxShadow: deliveryMethod === "pickup" ? "0 6px 16px rgba(21, 128, 61, 0.14)" : "none",
                     cursor: "pointer",
                     transition: "all 0.2s ease",
                     display: "flex",
                     flexDirection: "column",
-                    gap: "5px",
+                    gap: "6px",
                     minWidth: 0,
                     wordBreak: "break-word"
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" }}>
-                    <span style={{ fontWeight: "700", color: "#1b5e20", fontSize: "0.9rem", display: "inline-flex", alignItems: "center" }}>
-                      <i className="fa-solid fa-store" style={{ color: "#2e7d32", marginRight: "6px" }}></i> Self Pickup (FREE)
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" }}>
+                    <span style={{ fontWeight: "800", color: "#14532d", fontSize: "0.96rem", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ width: "28px", height: "28px", borderRadius: "8px", background: "#dcfce7", color: "#15803d", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem", flexShrink: 0 }}>
+                        <i className="fa-solid fa-store"></i>
+                      </span>
+                      <strong>Self Pickup (FREE)</strong>
                     </span>
-                    <input type="radio" name="deliveryMethodRadio" checked={deliveryMethod === "pickup"} onChange={() => setDeliveryMethod("pickup")} style={{ flexShrink: 0 }} />
+                    <input type="radio" name="deliveryMethodRadio" checked={deliveryMethod === "pickup"} onChange={() => setDeliveryMethod("pickup")} style={{ flexShrink: 0, accentColor: "#15803d", width: "16px", height: "16px" }} />
                   </div>
-                  <span style={{ fontSize: "0.75rem", color: "#2e7d32", fontWeight: "600", lineHeight: "1.3" }}>Store pickup. ₹0 Delivery Fee!</span>
+                  <span style={{ fontSize: "0.78rem", color: "#15803d", fontWeight: "700", lineHeight: "1.4" }}>Store pickup. ₹0 Delivery Fee!</span>
                 </div>
               </div>
 
@@ -490,122 +499,60 @@ export default function CheckoutPage() {
                   <b>Pickup Store:</b> Orient Crockeries, Vaishali Nagar, Jaipur. You will receive notification when packed.
                 </div>
               )}
-
-              {/* Gift Packaging Choice Card Selector */}
-              <div style={{ marginTop: "1.4rem", paddingTop: "1rem", borderTop: "1px dashed #cbd5e1" }}>
-                <span className="form-label" style={{ marginBottom: "0.5rem", fontSize: "0.92rem", fontWeight: "700", display: "flex", alignItems: "center", gap: "6px", color: "#0f172a" }}>
-                  <i className="fa-solid fa-gift" style={{ color: "#d97706" }}></i> Packaging & Gift Wrap Preferences
-                </span>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "10px", marginTop: "8px" }}>
-                  <div 
-                    onClick={() => setGiftPackaging("standard")}
-                    style={{
-                      padding: "0.8rem",
-                      borderRadius: "10px",
-                      border: giftPackaging === "standard" ? "2px solid var(--primary)" : "1px solid #cbd5e1",
-                      background: giftPackaging === "standard" ? "#ffffff" : "#f8fafc",
-                      boxShadow: giftPackaging === "standard" ? "0 4px 12px rgba(184, 134, 11, 0.15)" : "none",
-                      cursor: "pointer",
-                      transition: "all 0.2s ease",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px"
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" }}>
-                      <span style={{ fontWeight: "700", color: "#1e293b", fontSize: "0.85rem", display: "inline-flex", alignItems: "center" }}>
-                        <i className="fa-solid fa-box-open" style={{ color: "#64748b", marginRight: "6px" }}></i> Standard Box
-                      </span>
-                      <input type="radio" name="giftPackagingRadio" checked={giftPackaging === "standard"} onChange={() => setGiftPackaging("standard")} style={{ flexShrink: 0 }} />
-                    </div>
-                    <span style={{ fontSize: "0.74rem", color: "#64748b", lineHeight: "1.3" }}>Protective box packaging.</span>
-                  </div>
-
-                  <div 
-                    onClick={() => setGiftPackaging("gift")}
-                    style={{
-                      padding: "0.8rem",
-                      borderRadius: "10px",
-                      border: giftPackaging === "gift" ? "2px solid #db2777" : "1px solid #cbd5e1",
-                      background: giftPackaging === "gift" ? "#fdf2f8" : "#f8fafc",
-                      boxShadow: giftPackaging === "gift" ? "0 4px 12px rgba(219, 39, 119, 0.15)" : "none",
-                      cursor: "pointer",
-                      transition: "all 0.2s ease",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "4px"
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px" }}>
-                      <span style={{ fontWeight: "700", color: "#831843", fontSize: "0.85rem", display: "inline-flex", alignItems: "center" }}>
-                        <i className="fa-solid fa-ribbon" style={{ color: "#db2777", marginRight: "6px" }}></i> Gift Wrap 🎀
-                      </span>
-                      <input type="radio" name="giftPackagingRadio" checked={giftPackaging === "gift"} onChange={() => setGiftPackaging("gift")} style={{ flexShrink: 0 }} />
-                    </div>
-                    <span style={{ fontSize: "0.74rem", color: "#be185d", fontWeight: "600", lineHeight: "1.3" }}>+ ₹{giftWrapFee}</span>
-                  </div>
-                </div>
-                {giftPackaging === "gift" && (
-                  <div style={{ marginTop: "0.7rem", padding: "0.6rem 0.8rem", background: "#fdf2f8", borderRadius: "8px", border: "1px solid #fbcfe8", fontSize: "0.8rem", color: "#9d174d", lineHeight: "1.4" }}>
-                    <i className="fa-solid fa-circle-check" style={{ marginRight: "6px" }}></i>
-                    <b>Gift Wrap Request Tagged</b>
-                  </div>
-                )}
-              </div>
             </div>
 
             <h2 className="checkout-section-title">{deliveryMethod === "pickup" ? "Contact & Pickup Details" : "Shipping & Billing Details"}</h2>
-            
+
             <div className="form-grid">
               <div className="form-group">
                 <span className="form-label">Full Name</span>
-                <input 
-                  type="text" 
-                  className="form-input" 
-                  required 
-                  value={name} 
-                  onChange={(e) => setName(e.target.value)} 
+                <input
+                  type="text"
+                  className="form-input"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                 />
               </div>
               <div className="form-group">
                 <span className="form-label">Email Address</span>
-                <input 
-                  type="email" 
-                  className="form-input" 
-                  required 
+                <input
+                  type="email"
+                  className="form-input"
+                  required
                   readOnly={!!user}
-                  value={email} 
-                  onChange={(e) => setEmail(e.target.value)} 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   style={user ? { background: "var(--bg-inset)", cursor: "not-allowed" } : {}}
                 />
               </div>
               <div className="form-group full-width">
                 <span className="form-label">Phone Number</span>
-                <input 
-                  type="tel" 
-                  className="form-input" 
-                  required 
+                <input
+                  type="tel"
+                  className="form-input"
+                  required
                   readOnly={!!(user && (user.phone || user.user_metadata?.phone))}
-                  value={phone} 
-                  onChange={(e) => setPhone(e.target.value)} 
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
                   style={(user && (user.phone || user.user_metadata?.phone)) ? { background: "var(--bg-inset)", cursor: "not-allowed" } : {}}
                 />
               </div>
               <div className="form-group full-width">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
                   <span className="form-label" style={{ marginBottom: 0 }}>Street Address</span>
-                  <button 
-                    type="button" 
-                    onClick={handleAutoDetect} 
-                    disabled={isDetecting} 
-                    style={{ 
-                      background: "none", 
-                      border: "none", 
-                      color: "var(--primary)", 
-                      fontSize: "0.75rem", 
-                      cursor: "pointer", 
-                      fontWeight: "600", 
-                      letterSpacing: "1px", 
+                  <button
+                    type="button"
+                    onClick={handleAutoDetect}
+                    disabled={isDetecting}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: "var(--primary)",
+                      fontSize: "0.75rem",
+                      cursor: "pointer",
+                      fontWeight: "600",
+                      letterSpacing: "1px",
                       textTransform: "uppercase",
                       display: "flex",
                       alignItems: "center",
@@ -616,10 +563,10 @@ export default function CheckoutPage() {
                     {isDetecting ? "Detecting..." : "Auto-detect"}
                   </button>
                 </div>
-                <textarea 
-                  rows="3" 
-                  className="form-input" 
-                  required 
+                <textarea
+                  rows="3"
+                  className="form-input"
+                  required
                   style={{ resize: "none" }}
                   value={street}
                   onChange={(e) => setStreet(e.target.value)}
@@ -627,11 +574,11 @@ export default function CheckoutPage() {
               </div>
               <div className="form-group full-width">
                 <span className="form-label">Area (Jaipur Only)</span>
-                <select 
-                  className="form-input" 
-                  required 
-                  value={area} 
-                  onChange={(e) => setArea(e.target.value)} 
+                <select
+                  className="form-input"
+                  required
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
                 >
                   <option value="" disabled>Select your area...</option>
                   <option value="Adarsh Nagar">Adarsh Nagar</option>
@@ -660,10 +607,10 @@ export default function CheckoutPage() {
               </div>
               <div className="form-group">
                 <span className="form-label">PIN Code</span>
-                <input 
-                  type="text" 
-                  className="form-input" 
-                  required 
+                <input
+                  type="text"
+                  className="form-input"
+                  required
                   maxLength={6}
                   value={shippingPincode}
                   onChange={(e) => setShippingPincode(e.target.value.replace(/\D/g, ''))}
@@ -673,11 +620,11 @@ export default function CheckoutPage() {
 
             <div className="billing-address-section" style={{ marginTop: "2rem", borderTop: "1px solid var(--border)", paddingTop: "1.5rem" }}>
               <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", marginBottom: "1rem" }}>Billing Address</h3>
-              
+
               <div style={{ marginBottom: "1.5rem", display: "flex", alignItems: "center", gap: "10px" }}>
-                <input 
-                  type="checkbox" 
-                  id="sameAsShipping" 
+                <input
+                  type="checkbox"
+                  id="sameAsShipping"
                   checked={sameAsShipping}
                   onChange={(e) => setSameAsShipping(e.target.checked)}
                   style={{ width: "18px", height: "18px" }}
@@ -689,9 +636,9 @@ export default function CheckoutPage() {
                 <div className="form-grid">
                   <div className="form-group full-width">
                     <span className="form-label">Street Address</span>
-                    <textarea 
-                      rows="3" 
-                      className="form-input" 
+                    <textarea
+                      rows="3"
+                      className="form-input"
                       required={!sameAsShipping}
                       style={{ resize: "none" }}
                       value={billingStreet}
@@ -700,9 +647,9 @@ export default function CheckoutPage() {
                   </div>
                   <div className="form-group full-width">
                     <span className="form-label">Area (Jaipur Only)</span>
-                    <select 
-                      className="form-input" 
-                      value={billingArea} 
+                    <select
+                      className="form-input"
+                      value={billingArea}
                       onChange={(e) => setBillingArea(e.target.value)}
                     >
                       <option value="Vaishali Nagar">Vaishali Nagar</option>
@@ -724,9 +671,9 @@ export default function CheckoutPage() {
                   </div>
                   <div className="form-group full-width">
                     <span className="form-label">PIN Code</span>
-                    <input 
-                      type="text" 
-                      className="form-input" 
+                    <input
+                      type="text"
+                      className="form-input"
                       required={!sameAsShipping}
                       maxLength={6}
                       value={billingPincode}
@@ -737,9 +684,9 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            <button 
+            <button
               type="button"
-              className="btn" 
+              className="btn"
               onClick={handleProceedToPayment}
               style={{ background: "var(--primary)", color: "white", width: "100%", padding: "1.3rem", fontSize: "1.1rem", marginTop: "2rem", display: "flex", justifyContent: "center", alignItems: "center", gap: "10px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1px", borderRadius: "8px", boxShadow: "0 8px 20px rgba(184, 134, 11, 0.3)", border: "none", cursor: "pointer", transition: "transform 0.2s ease" }}
             >
@@ -748,10 +695,10 @@ export default function CheckoutPage() {
           </div>
 
           {/* Pricing Summary Side column */}
-          <aside className="cart-summary-box" style={{ 
-            minWidth: 0, 
-            background: "linear-gradient(to bottom, #fffaf0, #ffffff)", 
-            border: "1px solid #d4af37", 
+          <aside className="cart-summary-box" style={{
+            minWidth: 0,
+            background: "linear-gradient(to bottom, #fffaf0, #ffffff)",
+            border: "1px solid #d4af37",
             borderRadius: "12px",
             boxShadow: "0 8px 24px rgba(212, 175, 55, 0.15)",
             padding: "2rem",
@@ -760,12 +707,12 @@ export default function CheckoutPage() {
           }}>
             {/* Decorative top border */}
             <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "4px", background: "var(--primary)" }}></div>
-            
+
             <div style={{ textAlign: "center", marginBottom: "2rem" }}>
               <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.8rem", color: "var(--primary)", margin: 0, letterSpacing: "1px" }}>ORIENT CROCKERIES</h2>
               <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "2px", marginTop: "4px" }}>Premium Order Summary</p>
             </div>
-            
+
             <div style={{ maxHeight: "300px", overflowY: "auto", marginBottom: "1.5rem", paddingRight: "5px" }}>
               {taxItems.map(item => (
                 <div key={item.id} style={{ display: "flex", justifyContent: "space-between", marginBottom: "1rem", fontSize: "0.9rem", alignItems: "center" }}>
@@ -780,7 +727,7 @@ export default function CheckoutPage() {
                 <span style={{ color: "#555", fontWeight: "600" }}>Taxable Value (Before Taxes)</span>
                 <span style={{ fontWeight: "700", color: "#333" }}>₹{subtotalBase.toFixed(2)}</span>
               </div>
-              
+
               {taxItems.map(item => (
                 <div key={`tax-${item.id}`} style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.8rem", fontSize: "0.85rem", color: "#888" }}>
                   <span style={{ maxWidth: "70%" }}>{item.rate}% GST on {item.name.substring(0, 15)}...</span>
@@ -795,10 +742,10 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              {giftPackaging === "gift" && (
+              {cart.some(i => i.giftWrap) && (
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.8rem", fontSize: "0.9rem", color: "#db2777", fontWeight: "600" }}>
-                  <span><i className="fa-solid fa-ribbon" style={{ marginRight: "4px" }}></i> Luxury Gift Wrap</span>
-                  <span>+₹{giftWrapFee.toFixed(2)}</span>
+                  <span><i className="fa-solid fa-ribbon" style={{ marginRight: "4px" }}></i> Gift Wrap</span>
+                  <span>+₹{cart.reduce((sum, item) => sum + (item.giftWrap ? giftWrapFee * (item.quantity || 1) : 0), 0).toFixed(2)}</span>
                 </div>
               )}
 
@@ -808,18 +755,18 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <div style={{ 
-              display: "flex", 
-              justifyContent: "space-between", 
+            <div style={{
+              display: "flex",
+              justifyContent: "space-between",
               alignItems: "center",
-              borderTop: "2px solid var(--primary)", 
-              paddingTop: "1.5rem", 
+              borderTop: "2px solid var(--primary)",
+              paddingTop: "1.5rem",
               marginTop: "0.5rem"
             }}>
               <span style={{ fontFamily: "var(--font-serif)", fontSize: "1.4rem", fontWeight: "600", color: "#111" }}>Grand Total</span>
               <span style={{ fontFamily: "var(--font-serif)", fontSize: "1.6rem", fontWeight: "700", color: "var(--primary)" }}>₹{orderTotal.toFixed(2)}</span>
             </div>
-            
+
             <div style={{ textAlign: "center", marginTop: "2rem", fontSize: "0.75rem", color: "#aaa" }}>
               <i className="fa-solid fa-shield-halved" style={{ marginRight: "4px" }}></i> Secure 256-bit SSL Encryption
             </div>
@@ -831,7 +778,7 @@ export default function CheckoutPage() {
       {checkoutPhase === "payment_selection" && (
         <div style={{ padding: "4rem 2rem", background: "#ffffff", border: "1px solid #e0e0e0", maxWidth: "550px", margin: "2rem auto", textAlign: "center", borderRadius: "16px", boxShadow: "0 20px 40px rgba(0,0,0,0.08)", minWidth: 0 }}>
           <div style={{ textAlign: "left", marginBottom: "1rem" }}>
-            <button 
+            <button
               type="button"
               onClick={() => setCheckoutPhase('billing')}
               style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "0.9rem" }}
@@ -848,18 +795,18 @@ export default function CheckoutPage() {
             <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "2.2rem", marginBottom: "0.5rem", color: "#111111", fontWeight: "600" }}>Secure Checkout</h2>
             <p style={{ color: "#555555", fontSize: "1.05rem", letterSpacing: "0.5px" }}>Complete your purchase securely via Razorpay</p>
           </div>
-          
+
           <div style={{ background: "#fcfaf8", padding: "2rem", borderRadius: "12px", border: "1px dashed var(--primary)", marginBottom: "2.5rem" }}>
             <p style={{ color: "#666666", fontSize: "0.95rem", textTransform: "uppercase", letterSpacing: "1.5px", marginBottom: "0.5rem", fontWeight: "600" }}>Amount to Pay</p>
             <h3 style={{ fontSize: "3rem", fontFamily: "var(--font-serif)", color: "#111111", margin: "0", fontWeight: "700" }}>₹{orderTotal.toFixed(2)}</h3>
           </div>
-          
+
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <button onClick={initializeRazorpay} className="btn" style={{ background: "var(--primary)", color: "white", width: "100%", padding: "1.3rem", fontSize: "1.1rem", display: "flex", justifyContent: "center", alignItems: "center", gap: "12px", borderRadius: "8px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "1px", boxShadow: "0 8px 20px rgba(184, 134, 11, 0.3)", border: "none", cursor: "pointer", transition: "transform 0.2s ease" }}>
               <i className="fa-solid fa-credit-card" style={{ fontSize: "1.2rem" }}></i> PAY SECURELY (RAZORPAY)
             </button>
           </div>
-          
+
           <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "20px", marginTop: "2rem", color: "#666666", fontSize: "1.2rem" }}>
             <i className="fa-brands fa-cc-visa" title="Visa"></i>
             <i className="fa-brands fa-cc-mastercard" title="Mastercard"></i>
@@ -893,9 +840,9 @@ export default function CheckoutPage() {
           <p style={{ color: "#555", fontSize: "1.1rem", marginBottom: "2.5rem", lineHeight: "1.6" }}>
             Thank you for your purchase. Your order <b style={{ color: "var(--primary)" }}>{createdOrder.id}</b> has been received and is being processed for shipping.
           </p>
-          
+
           <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
-            <button 
+            <button
               type="button"
               onClick={() => generateInvoicePDF(createdOrder)}
               className="btn"
@@ -917,15 +864,15 @@ export default function CheckoutPage() {
             >
               <i className="fa-solid fa-file-pdf"></i> Download Official Tax Invoice
             </button>
-            <Link 
-              href="/account" 
+            <Link
+              href="/account"
               className="btn btn-outline"
               style={{ padding: "1rem 1.8rem", borderRadius: "8px", fontWeight: "600" }}
             >
               View Past History
             </Link>
-            <Link 
-              href="/" 
+            <Link
+              href="/"
               className="btn btn-outline"
               style={{ padding: "1rem 1.8rem", borderRadius: "8px", fontWeight: "600" }}
             >

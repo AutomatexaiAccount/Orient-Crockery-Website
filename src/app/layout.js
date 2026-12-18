@@ -1,5 +1,7 @@
 import "./globals.css";
+import "./design-system.css";
 import Script from "next/script";
+import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import { AppProvider } from "./context/AppContext";
@@ -8,6 +10,18 @@ import LoginModal from "./components/LoginModal";
 import PromoOfferModal from "./components/PromoOfferModal";
 import FloatingCart from "./components/FloatingCart";
 import MobileBottomNav from "./components/MobileBottomNav";
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
 
 export const metadata = {
   title: "Orient Crockeries | Premium Hospitality & Dining Solutions",
@@ -23,7 +37,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

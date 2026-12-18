@@ -12,8 +12,18 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const [mobileActive, setMobileActive] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const pathname = usePathname();
   const router = useRouter();
+
+  const handleHeaderSearch = (e) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (q) {
+      router.push(`/catalog?search=${encodeURIComponent(q)}`);
+      setMobileActive(false);
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -121,6 +131,20 @@ export default function Navbar() {
             <span className="logo-subtitle">EST. 1994 &bull; LUXURY DINING</span>
           </div>
         </Link>
+
+        {/* Centered Pill Search Bar */}
+        <form onSubmit={handleHeaderSearch} className="oc-header-search" role="search">
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search dinner sets, cookware, woodcraft..."
+            aria-label="Search products"
+          />
+          <button type="submit" aria-label="Search">
+            <i className="fa-solid fa-magnifying-glass" style={{ fontSize: '0.8rem' }}></i>
+          </button>
+        </form>
 
         {/* Navigation Links */}
         <ul className={`nav-links ${mobileActive ? 'active' : ''}`} id="nav-links-menu">

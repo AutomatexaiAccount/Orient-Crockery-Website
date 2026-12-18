@@ -218,6 +218,14 @@ export function AppProvider({ children }) {
     );
   };
 
+  const toggleCartGiftWrap = (productId) => {
+    setCart((prevCart) =>
+      prevCart.map((item) =>
+        item.id === productId ? { ...item, giftWrap: !item.giftWrap } : item
+      )
+    );
+  };
+
   const clearCart = () => {
     setCart([]);
   };
@@ -261,6 +269,7 @@ export function AppProvider({ children }) {
         addToCart,
         removeFromCart,
         updateCartQty,
+        toggleCartGiftWrap,
         clearCart,
         wishlist,
         toggleWishlist,

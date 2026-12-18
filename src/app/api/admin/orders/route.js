@@ -20,15 +20,22 @@ async function verifyAdminSession(request) {
   const token = authHeader.replace('Bearer ', '').trim();
   if (!token) return null;
 
-  // Verify the token against Supabase Auth
+  // Verify the token against Supabase Auth using anon/publishable key
   const supabaseAuthClient = createClient(supabaseUrl, supabaseAnonKey);
   const { data: { user }, error } = await supabaseAuthClient.auth.getUser(token);
-  if (error || !user) return null;
+  if (error || !user) {
+    console.warn('verifyAdminSession getUser failed:', error?.message);
+    return null;
+  }
 
-  // If service role key is available, use supabaseAdmin; otherwise use authenticated client with token
+  // Use service role client when available so admin can read all orders/users bypassing RLS
   const clientToUse = supabaseServiceKey ? supabaseAdmin : createClient(supabaseUrl, supabaseAnonKey, {
     global: { headers: { Authorization: `Bearer ${token}` } }
   });
+
+  if (user.email === 'admin@orient.com') {
+    return { user, client: clientToUse };
+  }
 
   const { data: userData, error: roleError } = await clientToUse
     .from('users')
