@@ -197,9 +197,20 @@
 }
 
 @keyframes pulseGreen {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(46, 204, 113, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+  }
+
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(46, 204, 113, 0);
+  }
+
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+  }
 }
 
 /* Metrics Cards Header */
@@ -423,6 +434,7 @@
   .erp-tabs {
     min-width: max-content;
   }
+
   .erp-tabs .tab-btn {
     flex: 0 0 auto;
     padding: 8px 14px;
@@ -448,14 +460,369 @@
   display: none;
 }
 
+/* ==========================================================================
+   AMPLR-STYLE FIXED LEFT DARK SIDEBAR (Desktop > 768px, Zero Logic Change)
+   ========================================================================== */
+@media (min-width: 769px) {
+  .erp-page-wrapper {
+    padding-left: 256px !important;
+    box-sizing: border-box;
+  }
+
+  .erp-tabs-container {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 256px !important;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    background: #0f0f0f !important;
+    border-right: 1px solid #262626 !important;
+    border-radius: 0 !important;
+    padding: 20px 14px 90px 14px !important;
+    margin: 0 !important;
+    z-index: 100 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    box-shadow: 4px 0 24px rgba(2, 6, 23, 0.28) !important;
+  }
+
+  .erp-tabs-container::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  .oc-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 18px 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+
+  .oc-sidebar-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #ffffff;
+    padding: 3px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .oc-sidebar-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .oc-sidebar-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .oc-sidebar-subtitle {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+
+  .oc-sidebar-section-label {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: #64748b;
+    padding: 14px 14px 4px 14px;
+    text-transform: uppercase;
+  }
+
+  .erp-tabs {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+  }
+
+  .erp-tabs .tab-btn {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    padding: 12px 14px !important;
+    border-radius: 10px !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    color: #cbd5e1 !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    gap: 11px !important;
+    box-shadow: none !important;
+    transition: all 0.18s ease !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+
+  .erp-tabs .tab-btn:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+  }
+
+  .erp-tabs .tab-btn.active {
+    background: #ffffff !important;
+    color: #0f0f0f !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+  }
+
+  .erp-tabs .tab-btn.active i,
+  .erp-tabs .tab-btn.active svg {
+    color: #0f0f0f !important;
+  }
+}
+
+/* ==========================================================================
+   ENTERPRISE SAAS SHARED DESIGN SYSTEM LAYER (AMPLR-Inspired, Zero Logic Change)
+   Applies consistently across ALL admin tabs:
+   Orders Queue, Users, Inventory, Coupons, Promo Popup, Homepage, Banners, Help
+   ========================================================================== */
+.erp-page-wrapper {
+  --adm-bg: #f4f6f9;
+  --adm-surface: #ffffff;
+  --adm-sidebar: #0b1329;
+  --adm-accent: #2563eb;
+  --adm-accent-hover: #1d4ed8;
+  --adm-accent-soft: #eff6ff;
+  --adm-text: #0f172a;
+  --adm-text-muted: #64748b;
+  --adm-border: #e2e8f0;
+  --adm-radius: 12px;
+  --adm-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --adm-shadow-md: 0 6px 18px rgba(15, 23, 42, 0.06);
+  --adm-font: 'Inter', var(--font-jakarta), system-ui, -apple-system, sans-serif;
+
+  background: var(--adm-bg) !important;
+  color: var(--adm-text) !important;
+  font-family: var(--adm-font) !important;
+  min-height: 100vh !important;
+  box-sizing: border-box !important;
+}
+
+/* Single consistent sans-serif font family inside admin (no mixed serif headings) */
+.erp-page-wrapper h1,
+.erp-page-wrapper h2,
+.erp-page-wrapper h3,
+.erp-page-wrapper h4,
+.erp-page-wrapper .erp-title,
+.erp-page-wrapper .panel-title {
+  font-family: var(--adm-font) !important;
+  color: var(--adm-text) !important;
+  letter-spacing: -0.015em !important;
+}
+
+/* Clean Neutral Header Banner Card (removes heavy mixed gold/black borders) */
+.erp-page-wrapper .erp-header-card,
+.erp-page-wrapper .erp-dashboard-header>div:first-child {
+  background: var(--adm-surface) !important;
+  border: 1px solid var(--adm-border) !important;
+  border-radius: var(--adm-radius) !important;
+  box-shadow: var(--adm-shadow-sm) !important;
+}
+
+/* Uniform 4-Column Stat Cards Grid */
+.erp-page-wrapper .erp-metrics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+
+@media (max-width: 1199px) {
+  .erp-page-wrapper .erp-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .erp-page-wrapper .erp-metrics-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.erp-page-wrapper .metric-card-pro {
+  background: var(--adm-surface) !important;
+  border: 1px solid var(--adm-border) !important;
+  border-radius: var(--adm-radius) !important;
+  padding: 18px 20px !important;
+  box-shadow: var(--adm-shadow-sm) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease !important;
+}
+
+.erp-page-wrapper .metric-card-pro:hover {
+  border-color: #cbd5e1 !important;
+  box-shadow: var(--adm-shadow-md) !important;
+  transform: translateY(-1px);
+}
+
+/* Unified Content Box Across All 8 Tabs */
+.erp-page-wrapper .erp-content-box {
+  background: var(--adm-surface) !important;
+  border: 1px solid var(--adm-border) !important;
+  border-radius: var(--adm-radius) !important;
+  padding: 22px 24px !important;
+  box-shadow: var(--adm-shadow-sm) !important;
+  overflow-x: auto !important;
+}
+
+/* Clean Enterprise Tables */
+.erp-page-wrapper table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  width: 100% !important;
+}
+
+.erp-page-wrapper thead th {
+  background: #f8fafc !important;
+  color: #475569 !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  padding: 12px 14px !important;
+  border-bottom: 1px solid var(--adm-border) !important;
+  white-space: nowrap !important;
+}
+
+.erp-page-wrapper tbody td {
+  padding: 13px 14px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  font-size: 0.85rem !important;
+  color: #1e293b !important;
+  vertical-align: middle !important;
+}
+
+.erp-page-wrapper tbody tr:hover td {
+  background: #f8fafc !important;
+}
+
+/* Clean Form Inputs & Focus Rings */
+.erp-page-wrapper input:not([type="checkbox"]):not([type="radio"]),
+.erp-page-wrapper select,
+.erp-page-wrapper textarea {
+  font-family: var(--adm-font) !important;
+  border-radius: 10px !important;
+  border-color: #cbd5e1 !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.erp-page-wrapper input:not([type="checkbox"]):not([type="radio"]):focus,
+.erp-page-wrapper select:focus,
+.erp-page-wrapper textarea:focus {
+  outline: none !important;
+  border-color: var(--adm-accent) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+}
+
+/* Compact inline Month/Year selects & filter bar polish */
+.erp-page-wrapper select.oc-filter-select {
+  width: auto !important;
+  min-width: 118px !important;
+  max-width: 160px !important;
+  flex: 0 0 auto !important;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+  cursor: pointer !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+/* Subtle row entrance animation for filtered results */
+@keyframes ocRowFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.erp-page-wrapper tbody tr {
+  animation: ocRowFadeIn 0.2s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erp-page-wrapper tbody tr {
+    animation: none !important;
+  }
+}
+
+/* Single-line Orders Toolbar (Sync, Refresh, Backup, Search, From/To/Clear) */
+.erp-page-wrapper .erp-panel-actions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  padding-bottom: 2px !important;
+}
+
+.erp-page-wrapper .erp-panel-actions > button {
+  padding: 0 11px !important;
+  height: 36px !important;
+  font-size: 0.72rem !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.erp-page-wrapper .erp-panel-actions .erp-search-box {
+  height: 36px !important;
+  min-width: 155px !important;
+  flex: 1 1 170px !important;
+}
+
 .erp-tab-content.active {
   display: block;
   animation: fadeIn 0.4s ease;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .panel-header {
@@ -567,13 +934,32 @@
   align-items: center;
   gap: 5px;
   letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-.status-pill.pending { background: rgba(255, 170, 0, 0.08) !important; color: #ffb82b !important; border: 1px solid rgba(255, 170, 0, 0.2) !important; }
-.status-pill.packed { background: rgba(0, 170, 255, 0.08) !important; color: #38b6ff !important; border: 1px solid rgba(0, 170, 255, 0.2) !important; }
-.status-pill.shipped { background: rgba(197, 160, 89, 0.08) !important; color: var(--primary) !important; border: 1px solid rgba(197, 160, 89, 0.2) !important; }
-.status-pill.delivered { background: rgba(37, 211, 102, 0.08) !important; color: #2ecc71 !important; border: 1px solid rgba(37, 211, 102, 0.2) !important; }
+.status-pill.pending {
+  background: rgba(255, 170, 0, 0.08) !important;
+  color: #ffb82b !important;
+  border: 1px solid rgba(255, 170, 0, 0.2) !important;
+}
+
+.status-pill.packed {
+  background: rgba(0, 170, 255, 0.08) !important;
+  color: #38b6ff !important;
+  border: 1px solid rgba(0, 170, 255, 0.2) !important;
+}
+
+.status-pill.shipped {
+  background: rgba(197, 160, 89, 0.08) !important;
+  color: var(--primary) !important;
+  border: 1px solid rgba(197, 160, 89, 0.2) !important;
+}
+
+.status-pill.delivered {
+  background: rgba(37, 211, 102, 0.08) !important;
+  color: #2ecc71 !important;
+  border: 1px solid rgba(37, 211, 102, 0.2) !important;
+}
 
 /* Modals */
 .erp-modal-overlay {
@@ -789,7 +1175,7 @@
     background: #ffffff !important;
     color: #000000 !important;
   }
-  
+
   .erp-nav,
   .invoice-print-actions,
   .erp-page,
@@ -802,25 +1188,25 @@
     opacity: 1 !important;
     visibility: visible !important;
   }
-  
+
   .invoice-modal-overlay {
     display: block !important;
   }
-  
+
   .invoice-wrap {
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
   }
-  
+
   .invoice-container-print {
     box-shadow: none !important;
     padding: 0 !important;
     border-radius: 0 !important;
   }
-  
+
   /* Hide all elements except the invoice */
-  body > *:not(.invoice-modal-overlay) {
+  body>*:not(.invoice-modal-overlay) {
     display: none !important;
   }
 }
@@ -1019,6 +1405,7 @@
     opacity: 0;
     transform: scale(0.95);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -1118,8 +1505,15 @@
   }
 
   @keyframes slideDownMenuErp {
-    from { transform: translateY(-8px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+    from {
+      transform: translateY(-8px);
+      opacity: 0;
+    }
+
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
 
   .db-status {
@@ -1227,6 +1621,7 @@
   .form-grid {
     grid-template-columns: 1fr;
   }
+
   .form-group.full-width {
     grid-column: span 1;
   }
@@ -1438,8 +1833,13 @@
 }
 
 @keyframes adminConfirmFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .admin-confirm-card {
@@ -1460,6 +1860,7 @@
     opacity: 0;
     transform: scale(0.92) translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -1513,10 +1914,13 @@
 }
 
 @keyframes adminIconPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
     box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.25);
   }
+
   50% {
     transform: scale(1.05);
     box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
@@ -1688,4 +2092,3 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
-

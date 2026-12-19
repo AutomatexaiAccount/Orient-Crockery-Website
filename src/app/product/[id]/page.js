@@ -166,25 +166,39 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <main style={{ marginTop: "60px", paddingBottom: "40px" }}>
-      <div className="container product-detail-page" style={{ paddingTop: "20px" }}>
+    <main style={{ marginTop: 0, paddingBottom: "90px" }}>
+      <div className="container product-detail-page" style={{ paddingTop: "12px" }}>
         
-        {/* Sleek Navigation */}
-        <div style={{ marginBottom: "1.5rem", display: "flex", alignItems: "center", gap: "8px" }}>
+        {/* Clean Top Back Bar */}
+        <div style={{ marginBottom: "12px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" }}>
           <button 
             type="button" 
-            onClick={() => router.back()}
-            style={{ 
-              background: 'none', border: 'none', padding: '8px', cursor: 'pointer', 
-              color: '#334155', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              borderRadius: '50%', transition: 'background 0.2s'
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.history.length > 1) {
+                router.back();
+              } else {
+                router.push('/catalog');
+              }
             }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+            style={{ 
+              background: '#ffffff',
+              border: '1px solid #e2e8f0',
+              padding: '7px 14px',
+              cursor: 'pointer', 
+              color: '#0f172a',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              borderRadius: '999px',
+              fontSize: '0.84rem',
+              fontWeight: '600',
+              boxShadow: '0 1px 4px rgba(15,23,42,0.06)'
+            }}
           >
-            <i className="fa-solid fa-arrow-left" style={{ fontSize: '1.1rem' }}></i>
+            <i className="fa-solid fa-arrow-left" style={{ fontSize: '0.85rem' }}></i>
+            <span>Back</span>
           </button>
-          <span style={{ fontSize: "0.85rem", color: "#64748b", fontWeight: '500', letterSpacing: '0.5px' }}>
+          <span style={{ fontSize: "0.78rem", color: "#64748b", fontWeight: '500', letterSpacing: '0.3px' }}>
             <Link href="/catalog" style={{ color: "#64748b", textDecoration: 'none' }}>Catalog</Link> 
             <span style={{ margin: '0 6px', color: '#cbd5e1' }}>/</span> 
             {selectedProduct.department}
@@ -193,67 +207,97 @@ export default function ProductDetailPage() {
           </span>
         </div>
 
-        <div className="product-detail-layout" style={{ display: "flex", flexWrap: "wrap", gap: "1rem", background: "var(--bg-surface)", padding: "1.5rem", borderRadius: "12px", boxShadow: "0 4px 20px rgba(0,0,0,0.05)" }}>
+        <div className="product-detail-layout" style={{ display: "flex", flexWrap: "wrap", gap: "10px", background: "var(--bg-surface)", padding: "12px", borderRadius: "14px", boxShadow: "0 4px 20px rgba(0,0,0,0.05)" }}>
           
-          <div className="modal-img-side" style={{ flex: "1 1 400px", maxWidth: "100%" }}>
+          <div className="modal-img-side" style={{ flex: "1 1 300px", minWidth: 0, maxWidth: "100%" }}>
             <ProductImageZoomViewer 
               product={selectedProduct} 
               activeImage={activeImage} 
               getValidImageUrl={getValidImageUrl} 
             />
             {selectedProduct.images && Array.isArray(selectedProduct.images) && selectedProduct.images.length > 1 && (
-              <div className="thumbnail-gallery" style={{ display: 'flex', gap: '8px', padding: '12px', overflowX: 'auto', width: '100%', justifyContent: 'center' }}>
+              <div className="thumbnail-gallery" style={{ display: 'flex', gap: '8px', padding: '8px 2px 2px', overflowX: 'auto', width: '100%', justifyContent: 'center', alignItems: 'center' }}>
                 {selectedProduct.images.map((img, idx) => (
                   <Image 
                     key={idx} 
                     src={getValidImageUrl(img)} 
                     alt={`${selectedProduct.name} - view ${idx + 1}`} 
-                    width={55}
-                    height={55}
+                    width={56}
+                    height={56}
                     className={`thumbnail ${(activeImage === img || (!activeImage && selectedProduct.image === img)) ? 'active' : ''}`}
                     onClick={() => setActiveImage(img)}
-                    style={{ ...getImageStyle(selectedProduct, img, 'cover'), cursor: 'pointer', borderRadius: '6px' }}
+                    style={{
+                      ...getImageStyle(selectedProduct, img, 'cover'),
+                      cursor: 'pointer',
+                      borderRadius: '8px',
+                      width: '56px',
+                      height: '56px',
+                      flexShrink: 0,
+                      transition: 'transform 0.15s ease, border-color 0.15s ease'
+                    }}
                   />
                 ))}
               </div>
             )}
           </div>
           
-          <div className="modal-content-side" style={{ flex: "1 1 400px", maxWidth: "100%" }}>
-            <div className="modal-header" style={{ marginBottom: "1rem", borderBottom: "none", paddingBottom: 0 }}>
-              <span className="modal-meta-label category-pill">
-                <i className="fa-solid fa-gem" style={{ fontSize: "0.75rem", marginRight: "4px" }}></i>
+          <div className="modal-content-side" style={{ flex: "1 1 300px", minWidth: 0, maxWidth: "100%", display: "flex", flexDirection: "column", gap: "10px" }}>
+            {/* Card A: Product Info Card */}
+            <div style={{
+              background: "linear-gradient(180deg, #fdfaf5 0%, #f9f3e8 100%)",
+              border: "1px solid #e7d7be",
+              borderRadius: "14px",
+              padding: "14px 16px",
+              textAlign: "center",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "6px",
+              boxShadow: "0 2px 10px rgba(92, 64, 51, 0.05)"
+            }}>
+              <span className="modal-meta-label category-pill" style={{ fontSize: "0.68rem", padding: "3px 10px", margin: 0 }}>
+                <i className="fa-solid fa-gem" style={{ fontSize: "0.62rem", marginRight: "4px" }}></i>
                 {selectedProduct.department}
               </span>
-              <h1 className="modal-title" style={{ fontSize: "clamp(28px, 4vw, 40px)", lineHeight: 1.15, marginBottom: "0.5rem", overflowWrap: "anywhere" }}>{selectedProduct.name}</h1>
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "8px", marginBottom: "0.5rem" }}>
-                <span className="product-price" style={{ fontSize: "1.6rem", fontWeight: 700, color: "var(--text)" }}>₹{selectedProduct.price.toFixed(2)}</span>
+              <h1 className="modal-title" style={{ fontSize: "clamp(17px, 2.8vw, 24px)", lineHeight: 1.25, margin: 0, overflowWrap: "anywhere", textAlign: "center", color: "#2c1d12" }}>{selectedProduct.name}</h1>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "center", gap: "8px", marginTop: "2px" }}>
+                <span className="product-price" style={{ fontSize: "1.4rem", fontWeight: 800, color: "#3d2616" }}>₹{selectedProduct.price.toFixed(2)}</span>
                 {selectedProduct.mrp && selectedProduct.mrp > selectedProduct.price && (
                   <>
-                    <span style={{ fontSize: "1rem", color: "var(--text-muted)", textDecoration: "line-through", fontWeight: "500" }}>
+                    <span style={{ fontSize: "0.95rem", color: "#94a3b8", textDecoration: "line-through", fontWeight: "500" }}>
                       ₹{selectedProduct.mrp.toFixed(2)}
                     </span>
-                    <span style={{ backgroundColor: "var(--sale)", color: "#fff", padding: "3px 10px", borderRadius: "999px", fontSize: "0.78rem", fontWeight: "700", whiteSpace: "nowrap" }}>
+                    <span style={{ backgroundColor: "var(--sale)", color: "#fff", padding: "2px 8px", borderRadius: "999px", fontSize: "0.72rem", fontWeight: "700", whiteSpace: "nowrap" }}>
                       {Math.round(((selectedProduct.mrp - selectedProduct.price) / selectedProduct.mrp) * 100)}% OFF
                     </span>
                   </>
                 )}
                 {selectedProduct.is_hot_deal && (
-                  <span style={{ backgroundColor: "var(--sale)", color: "#fff", padding: "3px 10px", borderRadius: "999px", fontSize: "0.78rem", fontWeight: "700", whiteSpace: "nowrap" }}>
+                  <span style={{ backgroundColor: "var(--sale)", color: "#fff", padding: "2px 8px", borderRadius: "999px", fontSize: "0.72rem", fontWeight: "700", whiteSpace: "nowrap" }}>
                     Hot Deal
                   </span>
                 )}
               </div>
               {selectedProduct.stockStatus !== 'Out of Stock' && selectedProduct.stock > 0 && selectedProduct.stock <= 3 && (
-                <div style={{ color: 'var(--sale)', fontSize: '0.85rem', fontWeight: '700', marginBottom: '0.75rem' }}>
+                <div style={{ color: 'var(--sale)', fontSize: '0.8rem', fontWeight: '700' }}>
                   Only {selectedProduct.stock} left
                 </div>
               )}
-              {/* Size / Option Variants */}
+            </div>
+
+            {/* Card B: Pack Size / Option Card */}
+            <div style={{
+              background: "#ffffff",
+              border: "1px solid #e7dfd5",
+              borderRadius: "14px",
+              padding: "12px 14px",
+              textAlign: "center",
+              boxShadow: "0 2px 8px rgba(15, 23, 42, 0.03)"
+            }}>
               {variations.length > 0 ? (
-                <div style={{ marginTop: "1rem" }}>
-                  <span style={{ fontSize: "0.75rem", fontWeight: "700", color: "#64748b", textTransform: "uppercase", letterSpacing: "1px" }}>Available Sizes</span>
-                  <div style={{ marginTop: "0.5rem", display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <div>
+                  <span style={{ fontSize: "0.7rem", fontWeight: "700", color: "#78716c", textTransform: "uppercase", letterSpacing: "0.9px" }}>Available Sizes</span>
+                  <div style={{ marginTop: "8px", display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" }}>
                     {variations.map((v) => {
                       const isSelected = v.id === selectedProduct.id;
                       return (
@@ -261,18 +305,16 @@ export default function ProductDetailPage() {
                           key={v.id}
                           onClick={() => !isSelected && router.push(`/product/${v.id}`)}
                           style={{
-                            padding: "8px 16px",
+                            padding: "6px 14px",
                             borderRadius: "8px",
-                            border: isSelected ? "2px solid #10b981" : "1px solid #cbd5e1",
-                            backgroundColor: isSelected ? "#ecfdf5" : "#fff",
-                            color: isSelected ? "#047857" : "#475569",
+                            border: isSelected ? "1.5px solid #6b4423" : "1px solid #d6d3d1",
+                            backgroundColor: isSelected ? "#f5ebd9" : "#fff",
+                            color: isSelected ? "#4a2e16" : "#57534e",
                             fontWeight: isSelected ? "700" : "500",
-                            fontSize: "0.85rem",
+                            fontSize: "0.8rem",
                             cursor: isSelected ? "default" : "pointer",
                             transition: "all 0.2s"
                           }}
-                          onMouseEnter={(e) => !isSelected && (e.currentTarget.style.borderColor = "#94a3b8")}
-                          onMouseLeave={(e) => !isSelected && (e.currentTarget.style.borderColor = "#cbd5e1")}
                         >
                           {getSizeLabel(v.name)}
                         </button>
@@ -281,51 +323,65 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
               ) : (
-                <div style={{ marginTop: "1rem" }}>
-                  <span style={{ fontSize: "0.75rem", fontWeight: "700", color: "#64748b", textTransform: "uppercase", letterSpacing: "1px" }}>Pack Size / Option</span>
-                  <div style={{ marginTop: "0.5rem", display: "flex", gap: "10px" }}>
+                <div>
+                  <span style={{ fontSize: "0.7rem", fontWeight: "700", color: "#78716c", textTransform: "uppercase", letterSpacing: "0.9px" }}>Pack Size / Option</span>
+                  <div style={{ marginTop: "8px", display: "flex", gap: "8px", justifyContent: "center" }}>
                     <button style={{
-                      padding: "8px 16px",
+                      padding: "6px 16px",
                       borderRadius: "8px",
-                      border: "2px solid var(--primary)",
-                      backgroundColor: "#F3E6D2",
-                      color: "var(--primary)",
-                      fontWeight: "600",
-                      fontSize: "0.85rem",
+                      border: "1.5px solid #6b4423",
+                      backgroundColor: "#f5ebd9",
+                      color: "#4a2e16",
+                      fontWeight: "700",
+                      fontSize: "0.8rem",
                       cursor: "default"
                     }}>1 UNIT</button>
                   </div>
                 </div>
               )}
+            </div>
 
-              {/* Cart Actions */}
-              <div className="purchase-actions-row" style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "1.5rem", marginBottom: "2rem" }}>
-                <div style={{ display: "flex", alignItems: "center", border: "1px solid #e2e8f0", borderRadius: "8px", overflow: "hidden", height: "48px" }}>
+            {/* Card C: Purchase & Actions Card */}
+            <div style={{
+              background: "#fdfaf5",
+              border: "1px solid #e7d7be",
+              borderRadius: "14px",
+              padding: "12px 14px",
+              boxShadow: "0 2px 10px rgba(92, 64, 51, 0.05)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px"
+            }}>
+              {/* Cart Actions - Qty + Add to Cart side by side */}
+              <div className="purchase-actions-row" style={{ display: "flex", flexDirection: "row", flexWrap: "nowrap", alignItems: "center", gap: "10px", margin: 0, width: "100%" }}>
+                <div style={{ display: "flex", alignItems: "center", border: "1px solid #d6c4ad", borderRadius: "10px", overflow: "hidden", height: "42px", background: "#ffffff", flexShrink: 0 }}>
                   <button 
-                    style={{ width: "40px", height: "100%", background: "#fff", border: "none", cursor: "pointer", fontSize: "1.2rem", color: "#64748b" }}
+                    style={{ width: "34px", height: "100%", background: "#fff", border: "none", cursor: "pointer", fontSize: "1.05rem", color: "#5c4033" }}
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   >-</button>
-                  <span style={{ width: "40px", textAlign: "center", fontWeight: "600", fontSize: "1rem", color: "#0f172a" }}>{quantity}</span>
+                  <span style={{ width: "30px", textAlign: "center", fontWeight: "700", fontSize: "0.9rem", color: "#2c1d12" }}>{quantity}</span>
                   <button 
-                    style={{ width: "40px", height: "100%", background: "#fff", border: "none", cursor: "pointer", fontSize: "1.2rem", color: "#64748b" }}
+                    style={{ width: "34px", height: "100%", background: "#fff", border: "none", cursor: "pointer", fontSize: "1.05rem", color: "#5c4033" }}
                     onClick={() => setQuantity(quantity + 1)}
                   >+</button>
                 </div>
                 <button 
                   style={{
                     flex: 1,
-                    height: "48px",
-                    background: "var(--primary)",
-                    color: "var(--bg)",
+                    minWidth: 0,
+                    height: "42px",
+                    background: "linear-gradient(135deg, #5c3a21 0%, #3d2616 100%)",
+                    color: "#fdfaf5",
                     border: "none",
                     borderRadius: "999px",
                     fontWeight: "600",
-                    fontSize: "1rem",
+                    fontSize: "0.9rem",
                     cursor: selectedProduct.stock <= 0 || selectedProduct.stockStatus === 'Out of Stock' ? "not-allowed" : "pointer",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "8px",
+                    boxShadow: "0 4px 12px rgba(61, 38, 22, 0.2)",
                     opacity: selectedProduct.stock <= 0 || selectedProduct.stockStatus === 'Out of Stock' ? 0.6 : 1
                   }}
                   onClick={(e) => handleAddToCart(selectedProduct, e)}
@@ -336,22 +392,74 @@ export default function ProductDetailPage() {
                 </button>
               </div>
 
-              {/* Trust Badges */}
-              <div className="trust-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", marginBottom: "2rem" }}>
-                <div style={{ border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 8px", textAlign: "center", backgroundColor: "#fff", boxShadow: "0 2px 4px rgba(0,0,0,0.02)" }}>
-                  <i className="fa-solid fa-truck-fast" style={{ fontSize: "1.2rem", color: "#0f172a", marginBottom: "8px" }}></i>
-                  <div style={{ fontSize: "0.75rem", fontWeight: "700", color: "#0f172a", lineHeight: "1.2" }}>Fast delivery</div>
-                  <div style={{ fontSize: "0.65rem", color: "#64748b", marginTop: "4px" }}>Local hyper-fast</div>
+              {/* Wishlist & Share Action Row inside Product Page */}
+              <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", margin: 0 }}>
+                <button
+                  type="button"
+                  onClick={(e) => handleToggleWishlist(selectedProduct, e)}
+                  style={{
+                    flex: 1,
+                    height: "38px",
+                    padding: "0 14px",
+                    borderRadius: "999px",
+                    border: isInWishlist(selectedProduct.id) ? "1.5px solid #e11d48" : "1.5px solid #fda4af",
+                    backgroundColor: isInWishlist(selectedProduct.id) ? "#e11d48" : "#fff1f2",
+                    color: isInWishlist(selectedProduct.id) ? "#ffffff" : "#be123c",
+                    fontWeight: "600",
+                    fontSize: "0.82rem",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "6px",
+                    whiteSpace: "nowrap"
+                  }}
+                >
+                  <i className={isInWishlist(selectedProduct.id) ? "fa-solid fa-heart" : "fa-regular fa-heart"}></i>
+                  <span>{isInWishlist(selectedProduct.id) ? "Saved" : "Wishlist"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => handleShare(selectedProduct, e)}
+                  style={{
+                    flex: 1,
+                    height: "38px",
+                    padding: "0 14px",
+                    borderRadius: "999px",
+                    border: "1.5px solid #fcd34d",
+                    backgroundColor: "#fffbeb",
+                    color: "#92400e",
+                    fontWeight: "600",
+                    fontSize: "0.82rem",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "6px",
+                    whiteSpace: "nowrap"
+                  }}
+                >
+                  <i className="fa-solid fa-share-nodes"></i>
+                  <span>Share</span>
+                </button>
+              </div>
+
+            {/* Trust Badges */}
+              <div className="trust-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginBottom: "12px" }}>
+                <div style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "10px 6px", textAlign: "center", backgroundColor: "#fff", boxShadow: "0 2px 4px rgba(0,0,0,0.02)" }}>
+                  <i className="fa-solid fa-truck-fast" style={{ fontSize: "1rem", color: "#0f172a", marginBottom: "5px" }}></i>
+                  <div style={{ fontSize: "0.72rem", fontWeight: "700", color: "#0f172a", lineHeight: "1.2" }}>Fast delivery</div>
+                  <div style={{ fontSize: "0.62rem", color: "#64748b", marginTop: "2px" }}>Local hyper-fast</div>
                 </div>
-                <div style={{ border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 8px", textAlign: "center", backgroundColor: "#fff", boxShadow: "0 2px 4px rgba(0,0,0,0.02)" }}>
-                  <i className="fa-solid fa-shield-halved" style={{ fontSize: "1.2rem", color: "#0f172a", marginBottom: "8px" }}></i>
-                  <div style={{ fontSize: "0.75rem", fontWeight: "700", color: "#0f172a", lineHeight: "1.2" }}>Orient Crockery</div>
-                  <div style={{ fontSize: "0.65rem", color: "#64748b", marginTop: "4px" }}>Trusted product</div>
+                <div style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "10px 6px", textAlign: "center", backgroundColor: "#fff", boxShadow: "0 2px 4px rgba(0,0,0,0.02)" }}>
+                  <i className="fa-solid fa-shield-halved" style={{ fontSize: "1rem", color: "#0f172a", marginBottom: "5px" }}></i>
+                  <div style={{ fontSize: "0.72rem", fontWeight: "700", color: "#0f172a", lineHeight: "1.2" }}>Orient Crockery</div>
+                  <div style={{ fontSize: "0.62rem", color: "#64748b", marginTop: "2px" }}>Trusted product</div>
                 </div>
-                <div style={{ border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 8px", textAlign: "center", backgroundColor: "#fff", boxShadow: "0 2px 4px rgba(0,0,0,0.02)" }}>
-                  <i className="fa-solid fa-location-dot" style={{ fontSize: "1.2rem", color: "#0f172a", marginBottom: "8px" }}></i>
-                  <div style={{ fontSize: "0.75rem", fontWeight: "700", color: "#0f172a", lineHeight: "1.2" }}>Near you</div>
-                  <div style={{ fontSize: "0.65rem", color: "#64748b", marginTop: "4px" }}>Local dispatch</div>
+                <div style={{ border: "1px solid #e2e8f0", borderRadius: "10px", padding: "10px 6px", textAlign: "center", backgroundColor: "#fff", boxShadow: "0 2px 4px rgba(0,0,0,0.02)" }}>
+                  <i className="fa-solid fa-location-dot" style={{ fontSize: "1rem", color: "#0f172a", marginBottom: "5px" }}></i>
+                  <div style={{ fontSize: "0.72rem", fontWeight: "700", color: "#0f172a", lineHeight: "1.2" }}>Near you</div>
+                  <div style={{ fontSize: "0.62rem", color: "#64748b", marginTop: "2px" }}>Local dispatch</div>
                 </div>
               </div>
 
@@ -434,21 +542,20 @@ export default function ProductDetailPage() {
 
         {/* You May Also Like Section */}
         {relatedProducts.length > 0 && (
-          <div className="related-products-section" style={{ marginTop: "3rem" }}>
-            <h3 className="related-products-title" style={{ fontSize: "1.5rem", marginBottom: "1.5rem" }}>You May Also Like</h3>
-            <div className="premium-related-products-row">
+          <div className="related-products-section" style={{ marginTop: "2rem" }}>
+            <h3 className="related-products-title" style={{ fontSize: "1.35rem", marginBottom: "1rem" }}>You May Also Like</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(155px, 1fr))", gap: "12px" }}>
               {relatedProducts.map(rp => {
-                const inWish = isInWishlist(rp.id);
                 return (
                   <div 
                     key={rp.id} 
                     className="product-card" 
                     onClick={() => router.push(`/product/${rp.id}`)}
-                    style={{ cursor: "pointer" }}
+                    style={{ cursor: "pointer", display: "flex", flexDirection: "column", height: "100%" }}
                   >
-                    <div className="product-img-wrapper">
+                    <div className="product-img-wrapper" style={{ aspectRatio: "1 / 1", position: "relative" }}>
                       {(rp.stock <= 0 || rp.stockStatus === 'Out of Stock') && <span className="product-badge out-stock">Out of Stock</span>}
-                      {rp.rating >= 4.9 && rp.stock > 30 && rp.stockStatus !== 'Out of Stock' && <span className="product-badge">Premium Selection</span>}
+                      {rp.rating >= 4.9 && rp.stock > 30 && rp.stockStatus !== 'Out of Stock' && <span className="product-badge">Best Seller</span>}
                       <Image 
                         src={getValidImageUrl(rp.image)} 
                         alt={rp.name} 
@@ -457,41 +564,20 @@ export default function ProductDetailPage() {
                         className="product-image" 
                         style={getImageStyle(rp, rp.image, 'cover')}
                       />
-                      <button 
-                        className={`wishlist-btn ${inWish ? "active" : ""}`}
-                        onClick={(e) => handleToggleWishlist(rp, e)}
-                        aria-label="Toggle Wishlist"
-                      >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill={inWish ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                        </svg>
-                      </button>
-                      <button 
-                        className="share-btn"
-                        onClick={(e) => handleShare(rp, e)}
-                        aria-label="Share Product"
-                      >
-                        <i className="fa-solid fa-share-nodes"></i>
-                      </button>
                     </div>
-                    <div className="product-info" style={{ padding: "16px" }}>
-                      <div className="product-meta" style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                        <span className="product-category" style={{ fontSize: "0.75rem", color: "#0ea5e9", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px" }}>{rp.department || rp.category}</span>
-                        <div className="product-rating" style={{ fontSize: "0.8rem", fontWeight: "600", color: "#64748b", display: "flex", alignItems: "center", gap: "4px" }}>
-                          <i className="fa-solid fa-star" style={{ color: "#f59e0b" }}></i>
-                          <span>{rp.rating ? rp.rating.toFixed(1) : "4.0"}</span>
-                        </div>
-                      </div>
-                      <h3 className="product-title" style={{ fontSize: "1rem", fontWeight: "600", color: "#1e293b", margin: "0 0 12px 0", lineHeight: "1.4" }}>{rp.name}</h3>
-                      <div className="product-footer" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div className="product-price" style={{ fontSize: "1.2rem", fontWeight: "700", color: "#0f172a", display: "flex", alignItems: "center", gap: "6px" }}>
-                          ₹{rp.price.toFixed(2)}
+                    <div className="product-info" style={{ padding: "10px", display: "flex", flexDirection: "column", flex: 1, textAlign: "center", alignItems: "center" }}>
+                      <span className="product-category" style={{ fontSize: "0.68rem", color: "#0ea5e9", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: "4px" }}>{rp.department || rp.category}</span>
+                      <h3 className="product-title" style={{ fontSize: "0.84rem", fontWeight: "600", color: "#1e293b", margin: "0 0 8px 0", lineHeight: "1.3", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "2.6em" }}>{rp.name}</h3>
+                      <div style={{ marginTop: "auto", width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+                        <div className="product-price" style={{ fontSize: "0.95rem", fontWeight: "700", color: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "4px 6px" }}>
+                          <span style={{ whiteSpace: "nowrap" }}>₹{rp.price.toFixed(2)}</span>
                           {rp.mrp && rp.mrp !== rp.price && (
-                            <span style={{ fontSize: "0.85rem", color: "#94a3b8", textDecoration: "line-through", fontWeight: "500" }}>₹{rp.mrp.toFixed(2)}</span>
+                            <span style={{ fontSize: "0.75rem", color: "#94a3b8", textDecoration: "line-through", fontWeight: "500", whiteSpace: "nowrap" }}>₹{rp.mrp.toFixed(2)}</span>
                           )}
                         </div>
                         <button 
                           className="btn-add-to-cart"
+                          style={{ width: "100%", borderRadius: "8px", padding: "7px 10px", fontSize: "0.78rem" }}
                           onClick={(e) => handleAddToCart(rp, e)}
                           disabled={rp.stock <= 0 || rp.stockStatus === 'Out of Stock'}
                           aria-label={`Add ${rp.name} to cart`}

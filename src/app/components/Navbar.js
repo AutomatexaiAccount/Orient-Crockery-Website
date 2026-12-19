@@ -80,7 +80,8 @@ export default function Navbar() {
     pathname.startsWith('/reset-password') || 
     pathname.startsWith('/auth') ||
     pathname.startsWith('/account') ||
-    pathname.startsWith('/cart')
+    pathname.startsWith('/cart') ||
+    pathname.startsWith('/product/')
   )) {
     return null;
   }

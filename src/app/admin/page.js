@@ -13,6 +13,7 @@ import PromoPopupTab from "./PromoPopupTab";
 import UsersTab from "./UsersTab";
 import HomepageCollectionsTab from "./HomepageCollectionsTab";
 import HeroBannersTab from "./HeroBannersTab";
+import HotDealsTab from "./HotDealsTab";
 import { generateInvoicePDF } from "../utils/invoiceGenerator";
 import { useAuth } from "../context/AuthContext";
 import Link from "next/link";
@@ -133,8 +134,13 @@ export default function AdminPage() {
 
   // Add Product & Filter States
   const [expandedAdminOrderId, setExpandedAdminOrderId] = useState(null);
-  const [startDateFilter, setStartDateFilter] = useState("");
-  const [endDateFilter, setEndDateFilter] = useState("");
+  const _todayInit = new Date();
+  const _todayStr = `${_todayInit.getFullYear()}-${String(_todayInit.getMonth() + 1).padStart(2, '0')}-${String(_todayInit.getDate()).padStart(2, '0')}`;
+  const [startDateFilter, setStartDateFilter] = useState(_todayStr);
+  const [endDateFilter, setEndDateFilter] = useState(_todayStr);
+  const [monthFilter, setMonthFilter] = useState("ALL");
+  const [yearFilter, setYearFilter] = useState("ALL");
+  const [activePreset, setActivePreset] = useState("TODAY");
 
   const [showAddProductModal, setShowAddProductModal] = useState(false);
   const [newProduct, setNewProduct] = useState({
@@ -775,14 +781,48 @@ export default function AdminPage() {
                           (orderFilter === "Delivered" && order.status === "Delivered") ||
                           (orderFilter === "Today" && order.date && new Date(order.date).toDateString() === todayStr);
 
-    const orderTime = order.date ? new Date(order.date).getTime() : 0;
+    const orderDateObj = order.date ? new Date(order.date) : null;
+    const orderTime = orderDateObj ? orderDateObj.getTime() : 0;
     const startTime = startDateFilter ? new Date(startDateFilter + "T00:00:00").getTime() : null;
     const endTime = endDateFilter ? new Date(endDateFilter + "T23:59:59").getTime() : null;
 
     const matchesDateRange = (!startTime || orderTime >= startTime) && (!endTime || orderTime <= endTime);
+    const matchesMonth = monthFilter === "ALL" || (orderDateObj && orderDateObj.getMonth() === Number(monthFilter));
+    const matchesYear = yearFilter === "ALL" || (orderDateObj && orderDateObj.getFullYear() === Number(yearFilter));
     
-    return matchesSearch && matchesStatus && matchesDateRange;
+    return matchesSearch && matchesStatus && matchesDateRange && matchesMonth && matchesYear;
   });
+
+  const filteredRevenue = filteredOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+  const availableYears = Array.from(new Set(ordersList.map(o => o.date ? new Date(o.date).getFullYear() : null).filter(Boolean))).sort((a, b) => b - a);
+  if (!availableYears.includes(new Date().getFullYear())) availableYears.unshift(new Date().getFullYear());
+
+  const applyDatePreset = (preset) => {
+    setActivePreset(preset);
+    setOrderFilter("All");
+    setOrdersCurrentPage(1);
+    const now = new Date();
+    const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (preset === "ALL") {
+      setStartDateFilter(""); setEndDateFilter(""); setMonthFilter("ALL"); setYearFilter("ALL");
+    } else if (preset === "TODAY") {
+      const s = fmt(now);
+      setStartDateFilter(s); setEndDateFilter(s); setMonthFilter("ALL"); setYearFilter("ALL");
+    } else if (preset === "7D") {
+      const past = new Date(now); past.setDate(now.getDate() - 6);
+      setStartDateFilter(fmt(past)); setEndDateFilter(fmt(now)); setMonthFilter("ALL"); setYearFilter("ALL");
+    } else if (preset === "THIS_MONTH") {
+      setStartDateFilter(""); setEndDateFilter("");
+      setMonthFilter(String(now.getMonth())); setYearFilter(String(now.getFullYear()));
+    } else if (preset === "LAST_MONTH") {
+      const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      setStartDateFilter(""); setEndDateFilter("");
+      setMonthFilter(String(lm.getMonth())); setYearFilter(String(lm.getFullYear()));
+    } else if (preset === "THIS_YEAR") {
+      setStartDateFilter(""); setEndDateFilter("");
+      setMonthFilter("ALL"); setYearFilter(String(now.getFullYear()));
+    }
+  };
 
   // Paginated orders for clean display (10 per page default)
   const paginatedOrders = filteredOrders.slice((ordersCurrentPage - 1) * ordersPerPage, ordersCurrentPage * ordersPerPage);
@@ -2225,6 +2265,7 @@ export default function AdminPage() {
         </div>
 
         {/* Metric widgets grid */}
+        {activeTab !== "hot-deals" && (
         <div className="erp-metrics-grid">
           
           {/* Card 1: All-Time Revenue */}
@@ -2326,12 +2367,21 @@ export default function AdminPage() {
           </div>
 
         </div>
+        )}
       </div>
 
       <div className="erp-main-section" style={{ padding: "0 clamp(14px, 2.5vw, 36px)" }}>
         {/* Tabs list */}
         <div className="erp-tabs-container">
+          <div className="oc-sidebar-brand">
+            <img src="/images/logo.jpg" alt="Orient Crockeries" className="oc-sidebar-logo" />
+            <div className="oc-sidebar-brand-text">
+              <div className="oc-sidebar-title">Orient Crockeries</div>
+              <div className="oc-sidebar-subtitle">ADMIN PORTAL</div>
+            </div>
+          </div>
           <div className="erp-tabs">
+          <div className="oc-sidebar-section-label">MAIN</div>
           <button 
             className={`tab-btn ${activeTab === "orders" ? "active" : ""}`}
             onClick={() => setActiveTab("orders")}
@@ -2350,6 +2400,7 @@ export default function AdminPage() {
           >
             <i className="fa-solid fa-boxes-stacked"></i> <span>Inventory Registry</span>
           </button>
+          <div className="oc-sidebar-section-label">MARKETING</div>
           <button 
             className={`tab-btn ${activeTab === "coupons" ? "active" : ""}`}
             onClick={() => setActiveTab("coupons")}
@@ -2374,6 +2425,13 @@ export default function AdminPage() {
           >
             <i className="fa-solid fa-image"></i> <span>Hero Banners</span>
           </button>
+          <button 
+            className={`tab-btn ${activeTab === "hot-deals" ? "active" : ""}`}
+            onClick={() => setActiveTab("hot-deals")}
+          >
+            <i className="fa-solid fa-fire"></i> <span>Hot Deals</span>
+          </button>
+          <div className="oc-sidebar-section-label">SUPPORT</div>
           <button 
             className={`tab-btn ${activeTab === "instructions" ? "active" : ""}`}
             onClick={() => setActiveTab("instructions")}
@@ -2409,20 +2467,22 @@ export default function AdminPage() {
                   </div>
                   <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", margin: "4px 0 0 0" }}>Change statuses to trigger simulated BlueDart tracking logs</p>
                 </div>
-                <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+                <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "nowrap", overflowX: "auto", width: "100%", paddingBottom: "2px" }}>
                   <button 
                     className="btn btn-primary btn-sm" 
                     onClick={recoverTrappedOrders}
                     title="Recover missing orders trapped in this browser"
                     style={{ 
-                      height: '40px', 
-                      padding: '0 16px',
+                      height: '36px', 
+                      padding: '0 10px',
                       whiteSpace: 'nowrap',
+                      flexShrink: 0,
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '8px',
+                      gap: '6px',
                       borderRadius: '8px',
                       fontWeight: '600',
+                      fontSize: '0.75rem',
                       backgroundColor: '#ef4444',
                       borderColor: '#ef4444',
                       color: 'white'
@@ -2434,16 +2494,18 @@ export default function AdminPage() {
                     className="btn btn-outline btn-sm" 
                     onClick={loadDbData}
                     style={{ 
-                      height: '40px', 
-                      padding: '0 16px',
+                      height: '36px', 
+                      padding: '0 10px',
                       borderColor: 'var(--primary)', 
                       color: 'var(--primary)',
                       whiteSpace: 'nowrap',
+                      flexShrink: 0,
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '8px',
+                      gap: '6px',
                       borderRadius: '8px',
-                      fontWeight: '600'
+                      fontWeight: '600',
+                      fontSize: '0.75rem'
                     }}
                   >
                     <i className="fa-solid fa-arrows-rotate"></i> Refresh Data
@@ -2452,55 +2514,57 @@ export default function AdminPage() {
                     className="btn btn-outline btn-sm" 
                     onClick={exportOrdersToCSV}
                     style={{ 
-                      height: '40px', 
-                      padding: '0 16px',
+                      height: '36px', 
+                      padding: '0 10px',
                       whiteSpace: 'nowrap',
+                      flexShrink: 0,
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '8px',
+                      gap: '6px',
                       borderRadius: '8px',
                       fontWeight: '600',
+                      fontSize: '0.75rem',
                       borderColor: '#0284c7',
                       color: '#0284c7'
                     }}
                   >
                     <i className="fa-solid fa-download"></i> Backup CSV
                   </button>
-                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                    <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', color: '#94a3b8', fontSize: '0.85rem' }}></i>
+                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: '1 1 140px', minWidth: '140px' }}>
+                    <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '10px', color: '#94a3b8', fontSize: '0.8rem' }}></i>
                     <input 
                       type="text" 
                       className="loyalty-input" 
                       placeholder="Search ID, customer, phone..." 
-                      style={{ width: "220px", height: "40px", paddingLeft: "34px", borderRadius: "8px", fontSize: "0.85rem" }}
+                      style={{ width: "100%", height: "36px", paddingLeft: "30px", paddingRight: "8px", borderRadius: "8px", fontSize: "0.78rem" }}
                       value={orderSearch}
                       onChange={(e) => { setOrderSearch(e.target.value); setOrdersCurrentPage(1); }}
                     />
                   </div>
 
                   {/* Calendar Date Range Selector */}
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#f8fafc', padding: '4px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', height: '40px', flexWrap: 'nowrap' }}>
-                    <i className="fa-solid fa-calendar-days" style={{ color: 'var(--primary)', fontSize: '0.85rem' }}></i>
-                    <span style={{ fontSize: '0.78rem', fontWeight: '700', color: '#475569' }}>From:</span>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', gap: '6px', background: '#f8fafc', padding: '3px 8px', borderRadius: '8px', border: '1px solid #cbd5e1', height: '36px', flexWrap: 'nowrap', flexShrink: 0 }}>
+                    <i className="fa-solid fa-calendar-days" style={{ color: 'var(--primary)', fontSize: '0.8rem' }}></i>
+                    <span style={{ fontSize: '0.74rem', fontWeight: '700', color: '#475569' }}>From:</span>
                     <input 
                       type="date" 
                       value={startDateFilter} 
-                      onChange={(e) => { setStartDateFilter(e.target.value); setOrdersCurrentPage(1); }}
-                      style={{ border: '1px solid #cbd5e1', borderRadius: '6px', padding: '3px 6px', fontSize: '0.78rem', color: '#1e293b', background: '#ffffff' }} 
+                      onChange={(e) => { setStartDateFilter(e.target.value); setMonthFilter("ALL"); setYearFilter("ALL"); setActivePreset("CUSTOM"); setOrderFilter("All"); setOrdersCurrentPage(1); }}
+                      style={{ border: '1px solid #cbd5e1', borderRadius: '6px', padding: '2px 5px', fontSize: '0.74rem', color: '#1e293b', background: '#ffffff', width: '112px' }} 
                     />
-                    <span style={{ fontSize: '0.78rem', fontWeight: '700', color: '#475569' }}>To:</span>
+                    <span style={{ fontSize: '0.74rem', fontWeight: '700', color: '#475569' }}>To:</span>
                     <input 
                       type="date" 
                       value={endDateFilter} 
-                      onChange={(e) => { setEndDateFilter(e.target.value); setOrdersCurrentPage(1); }}
-                      style={{ border: '1px solid #cbd5e1', borderRadius: '6px', padding: '3px 6px', fontSize: '0.78rem', color: '#1e293b', background: '#ffffff' }} 
+                      onChange={(e) => { setEndDateFilter(e.target.value); setMonthFilter("ALL"); setYearFilter("ALL"); setActivePreset("CUSTOM"); setOrderFilter("All"); setOrdersCurrentPage(1); }}
+                      style={{ border: '1px solid #cbd5e1', borderRadius: '6px', padding: '2px 5px', fontSize: '0.74rem', color: '#1e293b', background: '#ffffff', width: '112px' }} 
                     />
-                    {(startDateFilter || endDateFilter) && (
+                    {(startDateFilter || endDateFilter || monthFilter !== "ALL" || yearFilter !== "ALL") && (
                       <button 
                         type="button"
-                        onClick={() => { setStartDateFilter(""); setEndDateFilter(""); setOrdersCurrentPage(1); }}
-                        style={{ background: '#ef4444', color: '#fff', border: 'none', borderRadius: '6px', padding: '4px 8px', fontSize: '0.75rem', cursor: 'pointer', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                        title="Clear Date Range Filter"
+                        onClick={() => applyDatePreset("ALL")}
+                        style={{ background: '#ef4444', color: '#fff', border: 'none', borderRadius: '6px', padding: '3px 7px', fontSize: '0.72rem', cursor: 'pointer', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '3px', flexShrink: 0 }}
+                        title="Clear All Date Filters"
                       >
                         <i className="fa-solid fa-xmark"></i> Clear
                       </button>
@@ -2509,9 +2573,73 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              {/* Quick Date Presets + Month / Year Filters + Filtered Summary */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginTop: '14px', padding: '12px 14px', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                  {[
+                    { key: 'ALL', label: 'All Time' },
+                    { key: 'TODAY', label: 'Today' },
+                    { key: '7D', label: 'Last 7 Days' },
+                    { key: 'THIS_MONTH', label: 'This Month' },
+                    { key: 'LAST_MONTH', label: 'Last Month' },
+                    { key: 'THIS_YEAR', label: 'This Year' },
+                  ].map(p => (
+                    <button
+                      key={p.key}
+                      type="button"
+                      onClick={() => applyDatePreset(p.key)}
+                      style={{
+                        padding: '5px 11px',
+                        borderRadius: '999px',
+                        fontSize: '0.74rem',
+                        fontWeight: '700',
+                        border: activePreset === p.key ? '1px solid #0f172a' : '1px solid #cbd5e1',
+                        background: activePreset === p.key ? '#0f172a' : '#ffffff',
+                        color: activePreset === p.key ? '#ffffff' : '#334155',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+
+                  <select
+                    className="oc-filter-select"
+                    value={monthFilter}
+                    onChange={(e) => { setMonthFilter(e.target.value); setActivePreset('CUSTOM'); setOrderFilter('All'); setStartDateFilter(''); setEndDateFilter(''); setOrdersCurrentPage(1); }}
+                  >
+                    <option value="ALL">All Months</option>
+                    {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((m, idx) => (
+                      <option key={m} value={String(idx)}>{m}</option>
+                    ))}
+                  </select>
+
+                  <select
+                    className="oc-filter-select"
+                    value={yearFilter}
+                    onChange={(e) => { setYearFilter(e.target.value); setActivePreset('CUSTOM'); setOrderFilter('All'); setStartDateFilter(''); setEndDateFilter(''); setOrdersCurrentPage(1); }}
+                  >
+                    <option value="ALL">All Years</option>
+                    {availableYears.map(y => (
+                      <option key={y} value={String(y)}>{y}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', background: '#ffffff', border: '1px solid #e2e8f0', padding: '6px 14px', borderRadius: '10px' }}>
+                  <div style={{ fontSize: '0.76rem', color: '#64748b', fontWeight: '600' }}>
+                    Filtered Orders: <strong style={{ color: '#0f172a', fontSize: '0.88rem' }}>{filteredOrders.length}</strong>
+                  </div>
+                  <div style={{ width: '1px', height: '18px', background: '#e2e8f0' }} />
+                  <div style={{ fontSize: '0.76rem', color: '#64748b', fontWeight: '600' }}>
+                    Total Revenue: <strong style={{ color: '#059669', fontSize: '0.88rem' }}>₹{filteredRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                  </div>
+                </div>
+              </div>
+
               {/* Status Filter Quick Pills Bar */}
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '16px', paddingTop: '16px', borderTop: '1px dashed #e2e8f0', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: '700', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px', marginRight: '6px' }}>Filter Status:</span>
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'nowrap', overflowX: 'auto', marginTop: '14px', paddingTop: '14px', paddingBottom: '2px', borderTop: '1px dashed #e2e8f0', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: '700', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.4px', marginRight: '2px', whiteSpace: 'nowrap', flexShrink: 0 }}>Filter Status:</span>
                 {[
                   { label: "Active Dispatches", value: "Active", icon: "fa-truck-fast", count: activeDispatchesCount },
                   { label: "Pending", value: "Pending", icon: "fa-clock-rotate-left", count: pendingOrdersCount },
@@ -2525,29 +2653,31 @@ export default function AdminPage() {
                     key={filterBtn.value}
                     onClick={() => { setOrderFilter(filterBtn.value); setOrdersCurrentPage(1); }}
                     style={{
-                      padding: '6px 14px',
+                      padding: '4px 10px',
                       borderRadius: '20px',
-                      fontSize: '0.82rem',
+                      fontSize: '0.74rem',
                       fontWeight: '600',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
                       border: orderFilter === filterBtn.value ? '1.5px solid var(--primary)' : '1px solid #cbd5e1',
                       backgroundColor: orderFilter === filterBtn.value ? '#f0f4ff' : '#ffffff',
                       color: orderFilter === filterBtn.value ? 'var(--primary)' : '#475569',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '6px',
+                      gap: '5px',
                       transition: 'all 0.2s ease',
                       boxShadow: orderFilter === filterBtn.value ? '0 2px 8px rgba(67,24,255,0.12)' : 'none'
                     }}
                   >
-                    <i className={`fa-solid ${filterBtn.icon}`} style={{ fontSize: '0.75rem' }}></i>
+                    <i className={`fa-solid ${filterBtn.icon}`} style={{ fontSize: '0.68rem' }}></i>
                     {filterBtn.label}
                     <span style={{ 
                       backgroundColor: orderFilter === filterBtn.value ? 'var(--primary)' : '#e2e8f0', 
                       color: orderFilter === filterBtn.value ? '#ffffff' : '#475569', 
                       borderRadius: '10px', 
-                      padding: '1px 7px', 
-                      fontSize: '0.72rem', 
+                      padding: '1px 6px', 
+                      fontSize: '0.68rem', 
                       fontWeight: '700' 
                     }}>
                       {filterBtn.count}
@@ -2995,6 +3125,17 @@ export default function AdminPage() {
 
         {/* Tab X: Homepage Collections */}
         {activeTab === "homepage-collections" && <HomepageCollectionsTab />}
+
+        {/* Tab: Dedicated Hot Deals Manager */}
+        {activeTab === "hot-deals" && (
+          <HotDealsTab
+            products={productsList}
+            setProducts={setProductsList}
+            loadDbData={loadDbData}
+            triggerToast={triggerToast}
+            supabase={supabase}
+          />
+        )}
 
         {/* Tab 5: Instructions */}
         {activeTab === "instructions" && <InstructionsTab />}

@@ -158,7 +158,6 @@ export default function Home() {
                 >
                   <div className="product-img-wrapper">
                     {(product.stock <= 0 || product.stockStatus === 'Out of Stock') && <span className="product-badge out-stock">Out of Stock</span>}
-                    {product.stock > 0 && product.stockStatus !== 'Out of Stock' && <span className="product-badge" style={{ backgroundColor: "#ef4444" }}>🔥 Hot Deal</span>}
                     <Image 
                       src={getValidImageUrl(product.image)} 
                       alt={product.name} 
@@ -167,33 +166,17 @@ export default function Home() {
                       className="product-image" 
                       style={getImageStyle(product, product.image, 'cover')}
                     />
-                    <button 
-                      className={`wishlist-btn ${inWish ? "active" : ""}`}
-                      onClick={(e) => handleToggleWishlist(product, e)}
-                      aria-label="Toggle Wishlist"
-                    >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill={inWish ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                      </svg>
-                    </button>
-                    <button 
-                      className="share-btn"
-                      onClick={(e) => handleShare(product, e)}
-                      aria-label="Share Product"
-                    >
-                      <i className="fa-solid fa-share-nodes"></i>
-                    </button>
                   </div>
-                  <div className="product-info">
-                    <span className="product-category">{product.category}</span>
-                    <h3 className="product-title">{product.name}</h3>
-                    <div className="product-price-row">
-                      <div className="product-price" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                        ₹{product.price.toFixed(2)}
+                  <div className="product-info" style={{ display: "flex", flexDirection: "column", flex: 1, padding: "12px", textAlign: "center", alignItems: "center" }}>
+                    <span className="product-category" style={{ marginBottom: "4px" }}>{product.category}</span>
+                    <h3 className="product-title" style={{ marginBottom: "8px", minHeight: "2.6em", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", textAlign: "center" }}>{product.name}</h3>
+                    <div className="product-price-row" style={{ marginTop: "auto", gap: "8px", width: "100%", alignItems: "center" }}>
+                      <div className="product-price" style={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "4px 6px", width: "100%" }}>
+                        <span style={{ whiteSpace: "nowrap" }}>₹{product.price.toFixed(2)}</span>
                         {product.mrp && product.mrp > product.price && (
                           <>
-                            <span style={{ fontSize: "0.85rem", color: "#94a3b8", textDecoration: "line-through", fontWeight: "500" }}>₹{product.mrp.toFixed(2)}</span>
-                            <span style={{ backgroundColor: "#ef4444", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontSize: "0.7rem", fontWeight: "bold" }}>
+                            <span style={{ fontSize: "0.78rem", color: "#94a3b8", textDecoration: "line-through", fontWeight: "500", whiteSpace: "nowrap" }}>₹{product.mrp.toFixed(2)}</span>
+                            <span style={{ backgroundColor: "#ef4444", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontSize: "0.68rem", fontWeight: "bold", whiteSpace: "nowrap" }}>
                               {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
                             </span>
                           </>
@@ -201,7 +184,7 @@ export default function Home() {
                       </div>
                       <button 
                         className="product-action-btn"
-                        style={{ backgroundColor: "#e11d48", color: "#fff", padding: "8px 16px", borderRadius: "6px", border: "none" }}
+                        style={{ backgroundColor: "#e11d48", color: "#fff", padding: "9px 14px", borderRadius: "8px", border: "none", width: "100%" }}
                         onClick={(e) => handleAddToCart(product, e)}
                         disabled={product.stock <= 0 || product.stockStatus === 'Out of Stock'}
                       >
@@ -337,38 +320,22 @@ export default function Home() {
                     className="product-image" 
                     style={getImageStyle(product, product.image, 'cover')}
                   />
-                  <button 
-                    className={`wishlist-btn ${inWish ? "active" : ""}`}
-                    onClick={(e) => handleToggleWishlist(product, e)}
-                    aria-label="Toggle Wishlist"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill={inWish ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                  </button>
-                  <button 
-                    className="share-btn"
-                    onClick={(e) => handleShare(product, e)}
-                    aria-label="Share Product"
-                  >
-                    <i className="fa-solid fa-share-nodes"></i>
-                  </button>
                 </div>
-                <div className="product-info">
-                  <span className="product-category">{product.category}</span>
-                  <h3 className="product-title">{product.name}</h3>
+                <div className="product-info" style={{ display: "flex", flexDirection: "column", flex: 1, padding: "12px", textAlign: "center", alignItems: "center" }}>
+                  <span className="product-category" style={{ marginBottom: "4px" }}>{product.category}</span>
+                  <h3 className="product-title" style={{ marginBottom: "6px", minHeight: "2.6em", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", textAlign: "center" }}>{product.name}</h3>
                   {product.stockStatus !== 'Out of Stock' && product.stock > 0 && product.stock <= 3 && (
-                    <div style={{ color: '#d32f2f', fontSize: '0.8rem', fontWeight: 'bold', marginTop: '4px', marginBottom: '8px' }}>
+                    <div style={{ color: '#d32f2f', fontSize: '0.78rem', fontWeight: 'bold', marginTop: '2px', marginBottom: '6px' }}>
                       🔥 Only {product.stock} left
                     </div>
                   )}
-                  <div className="product-price-row">
-                    <div className="product-price" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                      ₹{product.price.toFixed(2)}
+                  <div className="product-price-row" style={{ marginTop: "auto", gap: "8px", width: "100%", alignItems: "center" }}>
+                    <div className="product-price" style={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "4px 6px", width: "100%" }}>
+                      <span style={{ whiteSpace: "nowrap" }}>₹{product.price.toFixed(2)}</span>
                       {product.mrp && product.mrp > product.price && (
                         <>
-                          <span style={{ fontSize: "0.85rem", color: "#94a3b8", textDecoration: "line-through", fontWeight: "500" }}>₹{product.mrp.toFixed(2)}</span>
-                          <span style={{ backgroundColor: "#10b981", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontSize: "0.7rem", fontWeight: "bold" }}>
+                          <span style={{ fontSize: "0.78rem", color: "#94a3b8", textDecoration: "line-through", fontWeight: "500", whiteSpace: "nowrap" }}>₹{product.mrp.toFixed(2)}</span>
+                          <span style={{ backgroundColor: "#10b981", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontSize: "0.68rem", fontWeight: "bold", whiteSpace: "nowrap" }}>
                             {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
                           </span>
                         </>
