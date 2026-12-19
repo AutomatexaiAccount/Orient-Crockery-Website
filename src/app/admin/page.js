@@ -3049,6 +3049,30 @@ export default function AdminPage() {
               </div>
             </div>
 
+            {/* Auto-Size Grouping Notice */}
+            <div style={{
+              margin: "0 0 14px 0",
+              padding: "10px 14px",
+              borderRadius: "10px",
+              background: "#fffbeb",
+              border: "1px solid #fde68a",
+              color: "#78350f",
+              fontSize: "0.8rem",
+              lineHeight: "1.5",
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "10px"
+            }}>
+              <i className="fa-solid fa-ruler-combined" style={{ color: "#d97706", marginTop: "3px", flexShrink: 0 }}></i>
+              <div>
+                <strong>Size Options Auto-Grouping (Important):</strong> Keep the <strong>same name &amp; category</strong>, only change size (<code>cm</code>, <code>L</code>, <code>ml</code>, <code>inch</code>).
+                <div style={{ marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "12px", fontSize: "0.78rem" }}>
+                  <span>✅ <em>Stahl Sauce Pan 16cm</em> + <em>Stahl Sauce Pan 18cm</em> → <strong>16CM | 18CM</strong></span>
+                  <span>❌ Different names or categories → won&apos;t group</span>
+                </div>
+              </div>
+            </div>
+
             <div className="table-responsive">
               <table className="erp-table">
                 <thead>
@@ -3163,6 +3187,30 @@ export default function AdminPage() {
                   <li><b>Department & Category:</b> Assign to a specific department (e.g. Crockery, Cookware, Woodcraft).</li>
                   <li><b>Product Images:</b> Upload high-quality photo files or paste an image URL path before submitting.</li>
                 </ol>
+              </div>
+
+              {/* Auto-Size Grouping Notice (shown first on Single Add) */}
+              <div style={{
+                marginBottom: "1.2rem",
+                padding: "11px 14px",
+                borderRadius: "10px",
+                background: "#fffbeb",
+                border: "1.5px solid #f59e0b",
+                color: "#78350f",
+                fontSize: "0.82rem",
+                lineHeight: "1.5",
+                display: "flex",
+                alignItems: "flex-start",
+                gap: "10px"
+              }}>
+                <i className="fa-solid fa-triangle-exclamation" style={{ color: "#d97706", marginTop: "3px", flexShrink: 0 }}></i>
+                <div>
+                  <strong>Size Options — Quick Rule:</strong> Add each size as a separate product with the <strong>same Base Name &amp; Category</strong> (supported: <code>cm</code>, <code>L</code>, <code>ml</code>, <code>inch</code>).
+                  <ul style={{ margin: "6px 0 0 0", paddingLeft: "18px", fontSize: "0.79rem", lineHeight: "1.55" }}>
+                    <li>✅ <strong>Works:</strong> <em>Stahl Sauce Pan 16cm</em> &amp; <em>Stahl Sauce Pan 18cm</em> (same category) → shows <strong>16CM | 18CM</strong> buttons.</li>
+                    <li>❌ <strong>Won&apos;t group:</strong> Different wording/spelling or different category.</li>
+                  </ul>
+                </div>
               </div>
               
               <div className="form-grid" style={{ marginBottom: "1.5rem" }}>

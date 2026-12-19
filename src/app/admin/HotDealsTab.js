@@ -531,7 +531,7 @@ export default function HotDealsTab({ products = [], setProducts, loadDbData, tr
         </div>
 
         {/* Product Selection Table */}
-        <div className="table-responsive" style={{ maxHeight: "460px", overflowY: "auto", border: "1px solid #e2e8f0", borderRadius: "10px" }}>
+        <div className="table-responsive" style={{ maxHeight: "calc(100vh - 240px)", minHeight: "520px", overflowY: "auto", border: "1px solid #e2e8f0", borderRadius: "10px" }}>
           <table className="erp-table" style={{ margin: 0 }}>
             <thead style={{ position: "sticky", top: 0, zIndex: 2, background: "#f8fafc" }}>
               <tr>
