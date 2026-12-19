@@ -222,20 +222,46 @@ export default function Home() {
           <p className="section-subtitle">Curated Offerings</p>
           <h2 className="section-title">Shop by Collection</h2>
         </div>
-        <div className="category-grid">
-          {collections.length > 0 ? (
-            collections.map(col => (
-              <Link key={col.id} href={`/catalog?department=${encodeURIComponent(col.title)}`} className="category-card">
-                <Image src={col.image_url} alt={col.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="category-img" style={{ objectFit: 'cover' }} />
-                <div className="category-overlay">
-                  <h3 className="category-name">{col.title}</h3>
-                  <span className="category-link">Discover &rarr;</span>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "14px", maxWidth: "1100px", margin: "0 auto" }}>
+          {(collections.length > 0 ? collections : [
+            { id: 'def-1', title: 'Crockery & Dining', icon: 'fa-utensils' },
+            { id: 'def-2', title: 'Cookware', icon: 'fa-fire-burner' },
+            { id: 'def-3', title: 'Woodcraft', icon: 'fa-tree' },
+            { id: 'def-4', title: 'Copper Tableware', icon: 'fa-mug-hot' },
+          ]).map((col, idx) => {
+            const icons = ['fa-utensils', 'fa-fire-burner', 'fa-tree', 'fa-mug-hot'];
+            const iconClass = col.icon || icons[idx % icons.length];
+            return (
+              <Link
+                key={col.id}
+                href={`/catalog?department=${encodeURIComponent(col.title)}`}
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid var(--oc-border)",
+                  borderRadius: "16px",
+                  padding: "20px 16px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  textAlign: "center",
+                  gap: "10px",
+                  textDecoration: "none",
+                  boxShadow: "0 4px 14px rgba(28, 25, 23, 0.05)",
+                  transition: "transform 0.2s ease, border-color 0.2s ease"
+                }}
+              >
+                <div style={{ width: "48px", height: "48px", borderRadius: "12px", background: "var(--oc-gold-soft)", color: "var(--oc-gold-dark)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.25rem" }}>
+                  <i className={`fa-solid ${iconClass}`}></i>
                 </div>
+                <h3 style={{ margin: 0, fontFamily: "var(--font-playfair), Georgia, serif", fontSize: "1.02rem", fontWeight: 700, color: "var(--oc-espresso)" }}>
+                  {col.title}
+                </h3>
+                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--oc-gold-dark)", letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                  Discover &rarr;
+                </span>
               </Link>
-            ))
-          ) : (
-            <p style={{ textAlign: "center", width: "100%", color: "var(--text-muted)" }}>Loading collections...</p>
-          )}
+            );
+          })}
         </div>
       </section>
 
@@ -246,9 +272,10 @@ export default function Home() {
         <div>
           <div style={{ position: 'relative', width: '100%', height: '450px' }}>
             <Image 
-              src="/images/customized.png" 
+              src="/images/crockery_dinner_set.png" 
               alt="Craftsmanship" 
               fill
+              priority
               sizes="(max-width: 768px) 100vw, 50vw"
               className="heritage-img-element"
               style={{ objectFit: 'cover' }}

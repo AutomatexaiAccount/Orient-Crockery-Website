@@ -164,6 +164,140 @@ body {
   transform: scale(1.05);
 }
 
+@media (max-width: 768px) {
+  .oc-header-search {
+    display: none;
+  }
+}
+
+/* Mobile Toast Notification (sit cleanly above bottom nav) */
+@media (max-width: 768px) {
+  .toast,
+  .toast.show {
+    bottom: 84px !important;
+    left: 16px !important;
+    right: 16px !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: calc(100vw - 32px) !important;
+    border-radius: 12px !important;
+    padding: 12px 16px !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25) !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
+}
+
+/* Luxury Equal-Height Product Cards (Rajasthan Organics Quality) */
+.product-card {
+  height: 100%;
+  border-radius: 16px !important;
+  border: 1px solid var(--oc-border) !important;
+  box-shadow: var(--oc-shadow-sm) !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--oc-shadow-md) !important;
+  border-color: rgba(201, 151, 44, 0.5) !important;
+}
+
+.product-card img {
+  transition: transform 0.35s ease;
+}
+
+.product-card:hover img {
+  transform: scale(1.04);
+}
+
+/* Unified Luxury Add to Cart Button Across All Pages (Home, Catalog, etc.) */
+.product-card .product-action-btn {
+  width: 100% !important;
+  height: 44px !important;
+  border-radius: 10px !important;
+  border: none !important;
+  background: linear-gradient(135deg, #b45309 0%, #78350f 100%) !important;
+  color: #ffffff !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.5px !important;
+  box-shadow: 0 4px 12px rgba(120, 53, 15, 0.22) !important;
+  cursor: pointer !important;
+  margin-top: auto !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.product-card .product-action-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(120, 53, 15, 0.32) !important;
+}
+
+.product-card .product-action-btn:disabled {
+  background: #e2e8f0 !important;
+  color: #64748b !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+
+/* Catalog & Mobile Bottom-Nav Safe Padding */
+@media (max-width: 768px) {
+  main,
+  .catalog-container {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Clean Rajasthan-Organics-Style Mobile Drawer */
+@media (max-width: 1024px) {
+  .nav-links.active {
+    background: #ffffff !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .nav-links.active > li:not(.menu-header-container):not(:last-child) {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    margin: 2px 12px !important;
+    padding: 0 !important;
+  }
+
+  .nav-links.active .nav-item-link {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+    color: var(--oc-charcoal) !important;
+  }
+
+  .nav-links.active .nav-item-link.active {
+    background: var(--oc-gold-soft) !important;
+    color: var(--oc-gold-dark) !important;
+    font-weight: 700 !important;
+  }
+}
+@media (max-width: 640px) {
+  .product-card .price-row,
+  .product-card [style*="justify-content: space-between"] {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .product-card .discount-badge,
+  .product-card span[style*="OFF"] {
+    white-space: nowrap !important;
+    font-size: 0.65rem !important;
+    padding: 2px 6px !important;
+    flex-shrink: 0;
+  }
+}
+
 /* Editorial Hero */
 .oc-hero-section {
   position: relative;

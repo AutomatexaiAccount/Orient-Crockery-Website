@@ -228,6 +228,8 @@ function CatalogContent() {
 
   // Multi-Dimension Filtering Logic
   let filteredProducts = products.filter(product => {
+    const pName = (product.name || '').toLowerCase();
+    if (pName === 'test product' || pName.startsWith('test ')) return false;
     const meta = getProductMeta(product);
 
     // Search filter
@@ -677,7 +679,7 @@ function CatalogContent() {
                           {product.mrp && product.mrp > product.price && (
                             <>
                               <span style={{ fontSize: "0.85rem", color: "#94a3b8", textDecoration: "line-through", fontWeight: "500" }}>₹{product.mrp.toFixed(2)}</span>
-                              <span style={{ backgroundColor: "#10b981", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontSize: "0.7rem", fontWeight: "bold" }}>
+                              <span style={{ backgroundColor: "#b91c1c", color: "#fff", padding: "2px 7px", borderRadius: "999px", fontSize: "0.66rem", fontWeight: "800", whiteSpace: "nowrap", flexShrink: 0 }}>
                                 {Math.round(((product.mrp - product.price) / product.mrp) * 100)}% OFF
                               </span>
                             </>
@@ -687,8 +689,24 @@ function CatalogContent() {
                           className="product-action-btn"
                           onClick={(e) => handleAddToCart(product, e)}
                           disabled={product.stock <= 0 || product.stockStatus === 'Out of Stock'}
+                          style={{
+                            width: "100%",
+                            height: "44px",
+                            borderRadius: "10px",
+                            border: "none",
+                            background: (product.stock <= 0 || product.stockStatus === 'Out of Stock')
+                              ? "#e2e8f0"
+                              : "linear-gradient(135deg, #b45309 0%, #78350f 100%)",
+                            color: (product.stock <= 0 || product.stockStatus === 'Out of Stock') ? "#64748b" : "#ffffff",
+                            fontSize: "0.82rem",
+                            fontWeight: "700",
+                            letterSpacing: "0.5px",
+                            boxShadow: (product.stock <= 0 || product.stockStatus === 'Out of Stock') ? "none" : "0 4px 12px rgba(120, 53, 15, 0.22)",
+                            cursor: (product.stock <= 0 || product.stockStatus === 'Out of Stock') ? "not-allowed" : "pointer",
+                            marginTop: "auto"
+                          }}
                         >
-                          {(product.stock <= 0 || product.stockStatus === 'Out of Stock') ? "Unavailable" : "Add to Cart"}
+                          {(product.stock <= 0 || product.stockStatus === 'Out of Stock') ? "Notify Me" : "Add to Cart"}
                         </button>
                       </div>
                     </div>

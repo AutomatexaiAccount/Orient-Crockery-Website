@@ -148,19 +148,23 @@ export default function Navbar() {
 
         {/* Navigation Links */}
         <ul className={`nav-links ${mobileActive ? 'active' : ''}`} id="nav-links-menu">
-          <li className="nav-mobile-only menu-header-container" style={{ position: 'relative', justifyContent: 'center' }}>
-            <div className="logo-container" style={{ margin: '0 auto' }}>
-              <div className="logo-badge-wrapper" style={{ width: '40px', height: '40px' }}>
-                <Image src="/images/logo.jpg" alt="Orient Crockeries" width={40} height={40} style={{ objectFit: 'contain' }} />
+          <li className="nav-mobile-only menu-header-container" style={{ justifyContent: 'space-between', padding: '14px 16px', borderBottom: '1px solid var(--oc-border)', background: 'var(--oc-cream)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div className="logo-badge-wrapper" style={{ width: '38px', height: '38px', flexShrink: 0 }}>
+                <Image src="/images/logo.jpg" alt="Orient Crockeries" width={38} height={38} style={{ objectFit: 'contain' }} />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+                <span style={{ fontFamily: 'var(--font-playfair), Georgia, serif', fontWeight: 700, fontSize: '1.05rem', color: 'var(--oc-espresso)' }}>Orient Crockeries</span>
+                <span style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--oc-muted)', textTransform: 'uppercase' }}>EST. 1994 &bull; LUXURY DINING</span>
               </div>
             </div>
             <button 
               className="menu-close-x-btn" 
               onClick={closeDrawer}
               aria-label="Close menu"
-              style={{ position: 'absolute', right: '15px' }}
+              style={{ width: '34px', height: '34px', borderRadius: '50%', border: '1px solid var(--oc-border)', background: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
@@ -205,13 +209,33 @@ export default function Navbar() {
                   <span>Bespoke Gifting</span>
                 </Link>
               </li>
-            </ul>
+              <li className="nav-mobile-only" style={{ marginTop: 'auto', padding: '16px', borderTop: '1px solid var(--oc-border)', display: 'flex', flexDirection: 'column', gap: '10px', background: 'var(--oc-cream)' }}>
+            <a href="tel:+918675868999" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '11px 16px', borderRadius: '999px', border: '1.5px solid var(--oc-border)', background: '#ffffff', color: 'var(--oc-espresso)', fontWeight: 700, fontSize: '0.88rem', textDecoration: 'none' }}>
+              <i className="fa-solid fa-phone" style={{ color: 'var(--oc-gold-dark)' }}></i>
+              <span>+91 86758 68999</span>
+            </a>
+            <a href="https://wa.me/+918675868999?text=Hello!%20I%20would%20like%20to%20order%20from%20Orient%20Crockeries." target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px 16px', borderRadius: '999px', background: '#15803d', color: '#ffffff', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', boxShadow: '0 4px 12px rgba(21, 128, 61, 0.25)' }}>
+              <i className="fa-brands fa-whatsapp" style={{ fontSize: '1.05rem' }}></i>
+              <span>Order on WhatsApp</span>
+            </a>
+          </li>
+        </ul>
           </li>
           <li>
             <Link href="/contact" className={`nav-item-link ${pathname === '/contact' ? 'active' : ''}`} onClick={closeDrawer}>Contact</Link>
           </li>
           <li>
             <Link href="/account" className={`nav-item-link ${pathname === '/account' ? 'active' : ''}`} onClick={closeDrawer}>My Account</Link>
+          </li>
+          <li className="nav-mobile-only" style={{ marginTop: 'auto', padding: '16px', borderTop: '1px solid var(--oc-border)', display: 'flex', flexDirection: 'column', gap: '10px', background: 'var(--oc-cream)' }}>
+            <a href="tel:+918675868999" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '11px 16px', borderRadius: '999px', border: '1.5px solid var(--oc-border)', background: '#ffffff', color: 'var(--oc-espresso)', fontWeight: 700, fontSize: '0.88rem', textDecoration: 'none' }}>
+              <i className="fa-solid fa-phone" style={{ color: 'var(--oc-gold-dark)' }}></i>
+              <span>+91 86758 68999</span>
+            </a>
+            <a href="https://wa.me/+918675868999?text=Hello!%20I%20would%20like%20to%20order%20from%20Orient%20Crockeries." target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px 16px', borderRadius: '999px', background: '#15803d', color: '#ffffff', fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none', boxShadow: '0 4px 12px rgba(21, 128, 61, 0.25)' }}>
+              <i className="fa-brands fa-whatsapp" style={{ fontSize: '1.05rem' }}></i>
+              <span>Order on WhatsApp</span>
+            </a>
           </li>
         </ul>
 

@@ -139,9 +139,9 @@ export default function CartPage() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      gap: "6px",
+                      gap: "4px",
                       marginTop: "8px",
-                      padding: "7px 9px",
+                      padding: "6px 7px",
                       borderRadius: "12px",
                       width: "100%",
                       maxWidth: "100%",
@@ -161,7 +161,7 @@ export default function CartPage() {
                         onChange={() => toggleCartGiftWrap(item.id)}
                         style={{ accentColor: "#b45309", width: "14px", height: "14px", cursor: "pointer", margin: 0, flexShrink: 0 }}
                       />
-                      <span style={{ fontSize: "clamp(11.5px, 3.2vw, 13.5px)", fontWeight: "700", color: item.giftWrap ? "#92400e" : "#334155", whiteSpace: "nowrap" }}>Gift Wrap</span>
+                      <span style={{ fontSize: "11.5px", fontWeight: "700", color: item.giftWrap ? "#92400e" : "#334155", whiteSpace: "nowrap" }}>Gift Wrap</span>
                     </span>
                     <span style={{ flexShrink: 0, whiteSpace: "nowrap", marginLeft: "auto", fontSize: "11.5px", fontWeight: "800", color: item.giftWrap ? "#ffffff" : "#64748b", background: item.giftWrap ? "#b45309" : "#e2e8f0", padding: "2px 6px", borderRadius: "6px" }}>
                       +₹50
