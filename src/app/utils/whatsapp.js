@@ -1,53 +1,125 @@
-export async function sendWhatsAppMessage(phoneNumber, templateName, templateParameters = []) {
-  const endpoint = process.env.WHATSAPP_API_ENDPOINT; // e.g., https://wacloud.innuvissolutions.com/api/v1/messages
-  const accessToken = process.env.WHATSAPP_ACCESS_TOKEN; 
-  
-  if (!endpoint || !accessToken) {
-    console.error("WhatsApp API credentials missing. Please check your .env file.");
-    return false;
-  }
+// WhatsApp template sender for Orient_Crockeries (wa20.nuke.co.in)
+// Fail-safe: never throws or breaks checkout / order status updates.
 
+const DEFAULT_API_URL = "https://wa20.nuke.co.in/v5/api/index.php/addbroadcast";
+
+export function normalizeIndianPhone(phone) {
+  if (!phone) return "";
+  const digits = String(phone).replace(/\D/g, "");
+  if (digits.length === 10) return `91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return digits;
+  if (digits.length > 10) return digits.slice(-12);
+  return digits;
+}
+
+export async function sendWhatsAppTemplate({
+  phone,
+  templateId,
+  broadcastName = "orient_order_update",
+  attributes = [],
+}) {
   try {
-    // Assuming standard WhatsApp Cloud API payload format.
-    // We may need to adjust this depending on the exact Wacloud API documentation.
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${accessToken}`
-      },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        recipient_type: "individual",
-        to: phoneNumber,
-        type: "template",
-        template: {
-          name: templateName,
-          language: {
-            code: "en"
-          },
-          components: [
-            {
-              type: "body",
-              parameters: templateParameters
-            }
-          ]
-        }
-      })
-    });
+    const token = process.env.WHATSAPP_API_TOKEN;
+    const apiUrl = process.env.WHATSAPP_API_URL || DEFAULT_API_URL;
+    const contacts = normalizeIndianPhone(phone);
 
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        console.error(`[WhatsApp API] Failed to send template '${templateName}' to ${phoneNumber}:`, errorData || response.statusText);
-        return false;
+    if (!token) {
+      console.warn("WhatsApp skipped: WHATSAPP_API_TOKEN is not configured.");
+      return { success: false, skipped: true, reason: "Missing WHATSAPP_API_TOKEN" };
+    }
+    if (!contacts || contacts.length < 10) {
+      console.warn("WhatsApp skipped: invalid phone number", phone);
+      return { success: false, skipped: true, reason: "Invalid phone number" };
+    }
+    if (!templateId) {
+      return { success: false, skipped: true, reason: "Missing templateId" };
     }
 
-    const data = await response.json().catch(() => null);
-    console.log(`[WhatsApp API] Successfully triggered template '${templateName}' to ${phoneNumber}`);
-    return data;
+    const body = {
+      message: "No use",
+      brodcast_service: "whatsapp_credits",
+      broadcast_name: broadcastName,
+      template_id: templateId,
+      contacts,
+      uploaded_image1: String(attributes[0] ?? "Customer"),
+    };
 
+    attributes.forEach((val, idx) => {
+      if (idx > 0) {
+        body[`attribute${idx + 1}`] = String(val ?? "");
+      }
+    });
+
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        Authorization: token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+
+    const text = await response.text();
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { raw: text };
+    }
+
+    if (!response.ok) {
+      console.error("WhatsApp API error:", response.status, data);
+      return { success: false, status: response.status, data };
+    }
+
+    return { success: true, status: response.status, data };
   } catch (error) {
-    console.error("Error sending WhatsApp message:", error);
-    return false;
+    console.error("WhatsApp send failed:", error?.message || error);
+    return { success: false, error: error?.message || "Unknown error" };
   }
+}
+
+export async function sendOrderReceivedWA({ phone, customerName, orderId, orderDate, orderTotal }) {
+  return sendWhatsAppTemplate({
+    phone,
+    templateId: "orderreceived",
+    broadcastName: `order_received_${orderId}`,
+    attributes: [customerName || "Customer", orderId || "", orderDate || "", orderTotal || ""],
+  });
+}
+
+export async function sendOrderPackedWA({ phone, customerName, orderId }) {
+  return sendWhatsAppTemplate({
+    phone,
+    templateId: "orderpacked",
+    broadcastName: `order_packed_${orderId}`,
+    attributes: [customerName || "Customer", orderId || ""],
+  });
+}
+
+export async function sendOutForDeliveryWA({ phone, customerName, orderId, expectedDelivery, trackingRef }) {
+  return sendWhatsAppTemplate({
+    phone,
+    templateId: "outfordelivery",
+    broadcastName: `out_for_delivery_${orderId}`,
+    attributes: [
+      customerName || "Customer",
+      orderId || "",
+      expectedDelivery || "Soon",
+      trackingRef || orderId || "",
+    ],
+  });
+}
+
+export async function sendOrderDeliveredWA({ phone, customerName, orderId, feedbackLink }) {
+  return sendWhatsAppTemplate({
+    phone,
+    templateId: "orderdeliveredmsg",
+    broadcastName: `order_delivered_${orderId}`,
+    attributes: [
+      customerName || "Customer",
+      orderId || "",
+      feedbackLink || "https://orientcrockeries.com",
+    ],
+  });
 }

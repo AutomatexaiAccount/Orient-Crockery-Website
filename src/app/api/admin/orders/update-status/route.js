@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { sendWhatsAppMessage } from '@/app/utils/whatsapp';
+import {
+  sendOrderPackedWA,
+  sendOutForDeliveryWA,
+  sendOrderDeliveredWA
+} from '@/app/utils/whatsapp';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://rppakudcmvwlkcxjhnfn.supabase.co';
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_AUO4h2oUniw9oE4moZm3kw_HHjziI09';
@@ -84,40 +88,34 @@ export async function POST(request) {
     const { data, error } = await updateQuery.select();
     if (error) throw error;
 
-    // --- WHATSAPP STATUS NOTIFICATIONS ---
+    // --- WHATSAPP STATUS NOTIFICATIONS (Approved Orient_Crockeries Templates) ---
     if (existingOrder && existingOrder.guest_phone) {
-      const cleanPhone = existingOrder.guest_phone.replace(/\D/g, '');
-      const formattedPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-      const deliveryMethod = existingOrder.shipping_address?.delivery_method || 'delivery';
-      
-      let templateName = '';
-      if (nextStatus === 'Packed') {
-        // Pack Order Scenarios
-        if (deliveryMethod === 'pickup') {
-          templateName = 'order_packed_pickup'; // Msg: "Order is packed and ready for pickup"
-        } else {
-          templateName = 'order_packed_delivery'; // Msg: "Order is packed and ready for shipping"
-        }
-      } else if (nextStatus === 'Shipped') {
-        // Dispatch Scenarios
-        if (deliveryMethod === 'pickup') {
-          templateName = 'order_dispatched_pickup'; // Msg: "You have successfully picked up your order"
-        } else {
-          templateName = 'order_dispatched_delivery'; // Msg: "Your order is out for delivery"
-        }
-      } else if (nextStatus === 'Delivered') {
-        // Delivered Scenario (Request Google My Business Review)
-        templateName = 'order_delivered_review'; 
-      }
+      const customerFirstName = existingOrder.shipping_address?.name
+        ? existingOrder.shipping_address.name.split(' ')[0]
+        : 'Customer';
+      const orderNum = existingOrder.order_number || docId;
 
-      if (templateName) {
-        const customerFirstName = existingOrder.shipping_address?.name ? existingOrder.shipping_address.name.split(' ')[0] : 'Customer';
-        const orderNum = existingOrder.order_number || docId;
-        
-        sendWhatsAppMessage(formattedPhone, templateName, [
-          { type: 'text', text: customerFirstName },
-          { type: 'text', text: orderNum }
-        ]).catch(e => console.error("WhatsApp Status Notification Error:", e));
+      if (nextStatus === 'Packed') {
+        sendOrderPackedWA({
+          phone: existingOrder.guest_phone,
+          customerName: customerFirstName,
+          orderId: orderNum
+        }).catch(e => console.error("WhatsApp Packed Notification Error:", e));
+      } else if (nextStatus === 'Shipped') {
+        sendOutForDeliveryWA({
+          phone: existingOrder.guest_phone,
+          customerName: customerFirstName,
+          orderId: orderNum,
+          expectedDelivery: 'Soon',
+          trackingRef: orderNum
+        }).catch(e => console.error("WhatsApp OutForDelivery Notification Error:", e));
+      } else if (nextStatus === 'Delivered') {
+        sendOrderDeliveredWA({
+          phone: existingOrder.guest_phone,
+          customerName: customerFirstName,
+          orderId: orderNum,
+          feedbackLink: 'https://orientcrockeries.com'
+        }).catch(e => console.error("WhatsApp Delivered Notification Error:", e));
       }
     }
 

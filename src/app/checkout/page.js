@@ -73,10 +73,7 @@ export default function CheckoutPage() {
     // Recalculate grand total including per-item gift wrapping from cart
     const activeGiftCharge = cart.reduce((sum, item) => sum + (item.giftWrap ? giftWrapFee * (item.quantity || 1) : 0), 0);
     const cartSubtotal = cart.reduce((sum, item) => {
-      const rate = (item.gst !== undefined && item.gst !== null && item.gst !== '') ? parseFloat(item.gst) : 0;
-      const itemTotalExclusive = item.price * item.quantity;
-      const taxAmt = itemTotalExclusive * (rate / 100);
-      return sum + itemTotalExclusive + taxAmt;
+      return sum + (item.price * item.quantity);
     }, 0);
     const calculatedTotal = cartSubtotal + currentShipping + activeGiftCharge - promoDiscount;
     setOrderTotal(calculatedTotal > 0 ? calculatedTotal : 0);
@@ -101,12 +98,12 @@ export default function CheckoutPage() {
   // Compute subtotal and GST details item by item
   const subtotalBase = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
-  // Tax calculations
+  // Tax calculations (GST-Inclusive: product.price already includes GST)
   const taxItems = cart.map(item => {
     const rate = (item.gst !== undefined && item.gst !== null && item.gst !== '') ? parseFloat(item.gst) : 0;
-    const itemTotalExclusive = item.price * item.quantity;
-    const taxAmt = itemTotalExclusive * (rate / 100);
-    const itemTotalInclusive = itemTotalExclusive + taxAmt;
+    const itemTotalInclusive = item.price * item.quantity;
+    const itemTotalExclusive = rate > 0 ? (itemTotalInclusive * 100) / (100 + rate) : itemTotalInclusive;
+    const taxAmt = itemTotalInclusive - itemTotalExclusive;
     const cgst = taxAmt / 2;
     const sgst = taxAmt / 2;
 

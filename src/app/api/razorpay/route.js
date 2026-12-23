@@ -15,7 +15,7 @@ export async function POST(request) {
     }
 
     const options = {
-      amount: amount * 100, // Razorpay amount is in paise
+      amount: Math.round(Number(amount) * 100), // Razorpay amount must be an integer in paise
       currency,
       receipt: "receipt_" + Math.random().toString(36).substring(7),
     };

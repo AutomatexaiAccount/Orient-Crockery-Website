@@ -3010,21 +3010,13 @@ export default function AdminPage() {
         {/* Tab 2: Inventory */}
         {activeTab === "inventory" && (
           <div className="erp-content-box">
-            <div className="panel-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div className="panel-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
               <div>
                 <h3>Product Registry Management</h3>
                 <p style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>Configure prices, adjust stock levels, and review user submissions</p>
               </div>
-              <div style={{ display: "flex", gap: "10px" }}>
-                <input 
-                  type="text" 
-                  className="loyalty-input" 
-                  placeholder="Search name, category, barcode..." 
-                  style={{ width: "260px", borderRadius: "8px" }}
-                  value={inventorySearch}
-                  onChange={(e) => setInventorySearch(e.target.value)}
-                />
-                <button className="btn btn-outline btn-sm" onClick={() => setShowBulkUploadModal(true)} style={{ borderColor: "var(--primary)", color: "var(--primary)" }}>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+                <button className="btn btn-outline btn-sm" onClick={() => setShowBulkUploadModal(true)} style={{ borderColor: "var(--primary)", color: "var(--primary)", whiteSpace: "nowrap" }}>
                   <i className="fa-solid fa-file-import"></i> Bulk Import
                 </button>
                 <input 
@@ -3034,19 +3026,42 @@ export default function AdminPage() {
                   ref={fileInputRefInventory}
                   onChange={handleRestoreInventoryFromCSV}
                 />
-                <button className="btn btn-outline btn-sm" onClick={handleRestoreInventoryClick} style={{ borderColor: "#059669", color: "#059669" }}>
+                <button className="btn btn-outline btn-sm" onClick={handleRestoreInventoryClick} style={{ borderColor: "#059669", color: "#059669", whiteSpace: "nowrap" }}>
                   <i className="fa-solid fa-clock-rotate-left"></i> Restore Backup
                 </button>
-                <button className="btn btn-outline btn-sm" onClick={exportInventoryToCSV} style={{ borderColor: "#0284c7", color: "#0284c7" }}>
+                <button className="btn btn-outline btn-sm" onClick={exportInventoryToCSV} style={{ borderColor: "#0284c7", color: "#0284c7", whiteSpace: "nowrap" }}>
                   <i className="fa-solid fa-download"></i> Backup CSV
                 </button>
-                <button className="btn btn-primary btn-sm" onClick={() => setShowAddProductModal(true)}>
+                <button className="btn btn-primary btn-sm" onClick={() => setShowAddProductModal(true)} style={{ whiteSpace: "nowrap" }}>
                   <i className="fa-solid fa-plus"></i> Single Add
                 </button>
-                <button className="btn btn-primary btn-sm" onClick={() => setShowComboModal(true)}>
+                <button className="btn btn-primary btn-sm" onClick={() => setShowComboModal(true)} style={{ whiteSpace: "nowrap" }}>
                   <i className="fa-solid fa-circle-plus"></i> Create Gift Hamper
                 </button>
               </div>
+            </div>
+
+            {/* Full-Width Dynamic Inventory Search Bar */}
+            <div style={{ position: "relative", marginBottom: "12px", width: "100%" }}>
+              <i className="fa-solid fa-magnifying-glass" style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "#94a3b8", fontSize: "0.9rem" }}></i>
+              <input
+                type="text"
+                className="loyalty-input"
+                placeholder="Search product name, size (e.g. 16cm, 2L), category, department, SKU, or barcode..."
+                style={{ width: "100%", height: "42px", paddingLeft: "40px", paddingRight: inventorySearch ? "38px" : "14px", borderRadius: "10px", fontSize: "0.88rem", border: "1px solid #cbd5e1", background: "#ffffff" }}
+                value={inventorySearch}
+                onChange={(e) => setInventorySearch(e.target.value)}
+              />
+              {inventorySearch && (
+                <button
+                  type="button"
+                  onClick={() => setInventorySearch("")}
+                  title="Clear search"
+                  style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#64748b", cursor: "pointer", padding: "4px 6px", fontSize: "0.9rem" }}
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+              )}
             </div>
 
             {/* Auto-Size Grouping Notice */}
@@ -3225,8 +3240,8 @@ export default function AdminPage() {
                     onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
                   />
                 </div>
-                <div className="form-group" style={{ display: 'flex', gap: '10px' }}>
-                  <div style={{ flex: 1 }}>
+                <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px' }}>
+                  <div>
                     <span className="form-label">MRP (₹)</span>
                     <input 
                       type="number" 
@@ -3236,7 +3251,7 @@ export default function AdminPage() {
                       onChange={(e) => setNewProduct({ ...newProduct, mrp: e.target.value })}
                     />
                   </div>
-                  <div style={{ flex: 1 }}>
+                  <div>
                     <span className="form-label">Price (Selling Price)</span>
                     <input 
                       type="number" 
@@ -3247,7 +3262,7 @@ export default function AdminPage() {
                       onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
                     />
                   </div>
-                  <div style={{ flex: 1 }}>
+                  <div>
                     <span className="form-label">Discount (%)</span>
                     <input 
                       type="number" 
@@ -3262,6 +3277,41 @@ export default function AdminPage() {
                         }
                       }}
                     />
+                  </div>
+                </div>
+                <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px', alignItems: 'end', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '12px' }}>
+                  <div>
+                    <span className="form-label" style={{ fontSize: '0.72rem', color: '#475569' }}>Base Price (Excl. GST) ₹</span>
+                    <input 
+                      type="number" 
+                      step="0.01"
+                      className="form-input" 
+                      placeholder="Auto-calculated"
+                      style={{ background: '#ffffff', width: '100%' }}
+                      value={newProduct.price ? ((Number(newProduct.price) * 100) / (100 + Number(newProduct.gst ?? 18))).toFixed(2) : ""}
+                      onChange={(e) => {
+                        const base = parseFloat(e.target.value);
+                        const gstRate = Number(newProduct.gst ?? 18);
+                        if (!isNaN(base) && base >= 0) {
+                          const selling = Math.round(base * (1 + gstRate / 100) * 100) / 100;
+                          setNewProduct({ ...newProduct, price: selling.toString() });
+                        } else if (e.target.value === "") {
+                          setNewProduct({ ...newProduct, price: "" });
+                        }
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <span className="form-label" style={{ fontSize: '0.72rem', color: '#475569' }}>GST Amount ({Number(newProduct.gst ?? 18)}%)</span>
+                    <div style={{ height: '42px', display: 'flex', alignItems: 'center', padding: '0 12px', borderRadius: '8px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', fontWeight: '700', fontSize: '0.88rem' }}>
+                      ₹{newProduct.price ? (Number(newProduct.price) - (Number(newProduct.price) * 100) / (100 + Number(newProduct.gst ?? 18))).toFixed(2) : "0.00"}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="form-label" style={{ fontSize: '0.72rem', color: '#475569' }}>Total (Base + GST)</span>
+                    <div style={{ height: '42px', display: 'flex', alignItems: 'center', padding: '0 12px', borderRadius: '8px', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1d4ed8', fontWeight: '700', fontSize: '0.88rem' }}>
+                      ₹{newProduct.price ? Number(newProduct.price).toFixed(2) : "0.00"}
+                    </div>
                   </div>
                 </div>
                 <div className="form-group">
@@ -3579,708 +3629,726 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Edit Product Modal Form */}
+      {/* Edit Product Modal Form — 2-Column Redesign */}
       {editingProduct && (
-        <div className="modal-overlay active" onClick={() => { setEditingProduct(null); setSingleUploadImages([]); }}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "700px", gridTemplateColumns: "1fr", maxHeight: "90vh", overflowY: "auto", borderRadius: "16px", boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)" }}>
-            <button className="modal-close-btn" onClick={() => { setEditingProduct(null); setSingleUploadImages([]); }}>
-              <i className="fa-solid fa-xmark"></i>
-            </button>
-            
-            <form onSubmit={handleUpdateProduct} style={{ padding: "1.5rem" }}>
-              <span className="modal-meta-label">Edit Specifications</span>
-              <h2 className="modal-title" style={{ fontSize: "1.6rem", marginBottom: "1.2rem" }}>
-                Edit Product — SKU #{editingProduct.id}
-              </h2>
-              
-              <div className="form-grid" style={{ marginBottom: "1.5rem" }}>
-                <div className="form-group full-width">
-                  <span className="form-label">Product Name</span>
-                  <input 
-                    type="text" 
-                    className="form-input" 
-                    value={editingProduct.name}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group full-width">
-                  <span className="form-label">Product Description</span>
-                  <textarea 
-                    className="form-input" 
-                    rows="3"
-                    placeholder="Enter detailed description here..."
-                    value={editingProduct.description || ""}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, description: e.target.value })}
-                    style={{ resize: "vertical", width: "100%" }}
-                  />
-                </div>
-
-                <div className="form-group full-width" style={{ marginTop: "10px" }}>
-                  <span className="form-label" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span>Search Tags / Keywords</span>
-                    <span style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: "normal" }}>Comma-separated</span>
-                  </span>
-                  <input 
-                    type="text" 
-                    className="form-input" 
-                    placeholder="e.g. mug, blue, cup, premium, ceramic, handmade"
-                    value={editingProduct.search_tags || ""}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, search_tags: e.target.value })}
-                  />
-                  <span style={{ fontSize: "0.75rem", color: "#64748b", marginTop: "4px", display: "block" }}>
-                    Keywords help customers discover this product when searching in the catalog.
+        <div className="ep-overlay" onClick={() => { setEditingProduct(null); setSingleUploadImages([]); }}>
+          <div className="ep-modal" onClick={(e) => e.stopPropagation()}>
+            <form onSubmit={handleUpdateProduct} className="ep-form">
+              {/* Sticky Header */}
+              <div className="ep-header">
+                <div className="ep-header-left">
+                  <h2 className="ep-title">Edit product</h2>
+                  <span className="ep-sku-badge">SKU #{editingProduct.id}</span>
+                  <span className={`ep-status-badge ${(editingProduct.stockStatus === "Out of Stock" || Number(editingProduct.stock) <= 0) ? "out-stock" : "in-stock"}`}>
+                    {(editingProduct.stockStatus === "Out of Stock" || Number(editingProduct.stock) <= 0) ? "Out of Stock" : "Available"}
                   </span>
                 </div>
-
-                <div className="form-group" style={{ display: 'flex', gap: '10px' }}>
-                  <div style={{ flex: 1 }}>
-                    <span className="form-label">MRP (₹)</span>
-                    <input 
-                      type="number" 
-                      className="form-input" 
-                      value={editingProduct.mrp || ""}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, mrp: e.target.value })}
-                    />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <span className="form-label">Price (Selling Price)</span>
-                    <input 
-                      type="number" 
-                      className="form-input" 
-                      value={editingProduct.price}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, price: e.target.value })}
-                    />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <span className="form-label">Discount (%)</span>
-                    <input 
-                      type="number" 
-                      className="form-input" 
-                      value={editingProduct.mrp && editingProduct.price && Number(editingProduct.mrp) > Number(editingProduct.price) ? Math.round(((Number(editingProduct.mrp) - Number(editingProduct.price)) / Number(editingProduct.mrp)) * 100) : ""}
-                      onChange={(e) => {
-                        const pct = parseFloat(e.target.value);
-                        if (!isNaN(pct) && editingProduct.mrp) {
-                          const newPrice = Number(editingProduct.mrp) - (Number(editingProduct.mrp) * (pct / 100));
-                          setEditingProduct({ ...editingProduct, price: Math.round(newPrice).toString() });
-                        }
-                      }}
-                    />
-                  </div>
-                </div>
-                
-                <div className="form-group">
-                  <span className="form-label">Stock Units</span>
-                  <input 
-                    type="number" 
-                    className="form-input" 
-                    value={editingProduct.stock}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, stock: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <span className="form-label">Stock Status</span>
-                  <select 
-                    className="sort-select"
-                    value={editingProduct.stockStatus || "Available"}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, stockStatus: e.target.value })}
-                  >
-                    <option value="Available">Available</option>
-                    <option value="Out of Stock">Out of Stock</option>
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <span className="form-label">Barcode</span>
-                  <input 
-                    type="text" 
-                    className="form-input" 
-                    value={editingProduct.barcode || ""}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, barcode: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <span className="form-label">HSN Code</span>
-                  <input 
-                    type="text" 
-                    className="form-input" 
-                    value={editingProduct.hsn || ""}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, hsn: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <span className="form-label">GST Rate (%)</span>
-                  <select 
-                    className="sort-select"
-                    style={{ width: "100%", padding: "10px 14px" }}
-                    value={editingProduct.gst || "18"}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, gst: e.target.value })}
-                  >
-                    <option value="5">5% GST</option>
-                    <option value="18">18% GST</option>
-                    <option value="0">0% (Exempted)</option>
-                    <option value="12">12% GST</option>
-                    <option value="28">28% GST</option>
-                  </select>
-                </div>
-
-                <div className="form-group full-width" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                  {/* Department Selector / Custom Creator */}
-                  <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                      <span className="form-label" style={{ marginBottom: 0 }}>Department</span>
-                      {isEditCustomDept && (
-                        <button 
-                          type="button" 
-                          onClick={() => { setIsEditCustomDept(false); setEditingProduct({ ...editingProduct, department: allDepartments[0] || "Crockery & Dining" }); }}
-                          style={{ background: "none", border: "none", color: "var(--primary)", fontSize: "0.72rem", cursor: "pointer", fontWeight: "700" }}
-                        >
-                          [Select Existing]
-                        </button>
-                      )}
-                    </div>
-                    {isEditCustomDept ? (
-                      <input 
-                        type="text" 
-                        className="form-input" 
-                        placeholder="Type custom department..."
-                        value={editingProduct.department || ""}
-                        onChange={(e) => setEditingProduct({ ...editingProduct, department: e.target.value })}
-                        required
-                      />
-                    ) : (
-                      <select 
-                        className="sort-select"
-                        style={{ width: "100%", padding: "10px 12px" }}
-                        value={editingProduct.department || ""}
-                        onChange={(e) => {
-                          if (e.target.value === "__ADD_CUSTOM__") {
-                            setIsEditCustomDept(true);
-                            setEditingProduct({ ...editingProduct, department: "" });
-                          } else {
-                            setEditingProduct({ ...editingProduct, department: e.target.value });
-                          }
-                        }}
-                      >
-                        {allDepartments.map(dept => (
-                          <option key={dept} value={dept}>{dept}</option>
-                        ))}
-                        <option value="__ADD_CUSTOM__">➕ Add Custom Department...</option>
-                      </select>
-                    )}
-                  </div>
-
-                  {/* Category Selector / Custom Creator */}
-                  <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                      <span className="form-label" style={{ marginBottom: 0 }}>Category</span>
-                      {isEditCustomCat && (
-                        <button 
-                          type="button" 
-                          onClick={() => { setIsEditCustomCat(false); setEditingProduct({ ...editingProduct, category: allCategories[0] || "General" }); }}
-                          style={{ background: "none", border: "none", color: "var(--primary)", fontSize: "0.72rem", cursor: "pointer", fontWeight: "700" }}
-                        >
-                          [Select Existing]
-                        </button>
-                      )}
-                    </div>
-                    {isEditCustomCat ? (
-                      <input 
-                        type="text" 
-                        className="form-input" 
-                        placeholder="Type custom category..."
-                        value={editingProduct.category || ""}
-                        onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
-                        required
-                      />
-                    ) : (
-                      <select 
-                        className="sort-select"
-                        style={{ width: "100%", padding: "10px 12px" }}
-                        value={editingProduct.category || "General"}
-                        onChange={(e) => {
-                          if (e.target.value === "__ADD_CUSTOM__") {
-                            setIsEditCustomCat(true);
-                            setEditingProduct({ ...editingProduct, category: "" });
-                          } else {
-                            setEditingProduct({ ...editingProduct, category: e.target.value });
-                          }
-                        }}
-                      >
-                        {allCategories.map(cat => (
-                          <option key={cat} value={cat}>{cat}</option>
-                        ))}
-                        <option value="__ADD_CUSTOM__">➕ Add Custom Category...</option>
-                      </select>
-                    )}
-                  </div>
-                </div>
-
-                <div className="form-group full-width">
-                  <div style={{ background: "#e0f2fe", padding: "10px 14px", borderRadius: "10px", border: "1px solid #bae6fd", marginBottom: "12px", fontSize: "0.82rem", color: "#0369a1", lineHeight: "1.4" }}>
-                    <i className="fa-solid fa-circle-info" style={{ marginRight: "6px", color: "#0284c7" }}></i>
-                    <b>Main Cover Image Rule:</b> Maximum <b>5 Images</b> allowed per product. Position <b>#1</b> serves as the <b>Main Catalog Display Image</b> across the entire store. Use <code>◀ Left</code> and <code>▶ Right</code> to adjust image sequence.
-                  </div>
-
-                  <span className="form-label" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span>Existing Images & Display Sequence</span>
-                    <span style={{ fontSize: "0.75rem", color: (editingProduct.images?.length || 0) >= 5 ? "#ef4444" : "#4318ff", fontWeight: "700", backgroundColor: (editingProduct.images?.length || 0) >= 5 ? "#fee2e2" : "#e0e7ff", padding: "3px 10px", borderRadius: "12px" }}>
-                      {Math.min(5, editingProduct.images?.length || (editingProduct.image && editingProduct.image !== '/placeholder.jpg' ? 1 : 0))}/5 Images Used
-                    </span>
-                  </span>
-                  <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginTop: "10px", padding: "12px", backgroundColor: "#f8fafc", borderRadius: "8px", border: "1.5px solid #cbd5e1" }}>
-                    {(() => {
-                      const currentImages = editingProduct.images?.length > 0 ? editingProduct.images : (editingProduct.image && editingProduct.image !== '/placeholder.jpg' ? [editingProduct.image] : []);
-                      if (currentImages.length === 0) {
-                        return <p style={{ fontSize: "0.9rem", color: "#64748b", margin: 0, fontStyle: "italic" }}>No images currently attached to this product.</p>;
-                      }
-                      const settingsMap = editingProduct.image_settings || {};
-                      return currentImages.map((imgUrl, idx) => {
-                        const imgConfig = settingsMap[imgUrl] || { fit: 'cover', x: 50, y: 50 };
-                        return (
-                          <div key={idx} style={{ position: "relative", width: "110px", height: "120px", borderRadius: "8px", overflow: "hidden", border: idx === 0 ? "2px solid #2563eb" : "1.5px solid #cbd5e1", backgroundColor: "#fff", display: "flex", flexDirection: "column" }}>
-                            {/* Position Badge */}
-                            <div style={{ position: "absolute", top: "4px", left: "4px", background: idx === 0 ? "#2563eb" : "rgba(15, 23, 42, 0.75)", color: "#fff", padding: "2px 6px", borderRadius: "4px", fontSize: "0.65rem", fontWeight: "700", zIndex: 10 }}>
-                              {idx === 0 ? "★ Cover #1" : `#${idx + 1}`}
-                            </div>
-
-                            <div style={{ position: "relative", flex: 1, overflow: "hidden" }}>
-                              <img 
-                                src={imgUrl} 
-                                alt={`Product ${idx}`} 
-                                style={{ 
-                                  width: "100%", 
-                                  height: "100%", 
-                                  objectFit: imgConfig.fit || "cover", 
-                                  objectPosition: `${imgConfig.x ?? 50}% ${imgConfig.y ?? 50}%`,
-                                  transform: imgConfig.zoom && imgConfig.zoom !== 1 ? `scale(${imgConfig.zoom})` : 'none'
-                                }} 
-                              />
-                              <button 
-                                type="button"
-                                title="Delete Image"
-                                onClick={() => {
-                                  setConfirmModal({
-                                    isOpen: true,
-                                    title: "Remove Image",
-                                    message: "Are you sure you want to remove this photo from the product gallery?",
-                                    subMessage: "The image will be removed once you click Save Changes.",
-                                    confirmText: "Remove Image",
-                                    cancelText: "Cancel",
-                                    type: "warning",
-                                    item: {
-                                      image: currentImages[idx],
-                                      name: `Gallery Image #${idx + 1}`
-                                    },
-                                    isLoading: false,
-                                    onConfirm: () => {
-                                      const newImages = currentImages.filter((_, i) => i !== idx);
-                                      setEditingProduct({ 
-                                        ...editingProduct, 
-                                        images: newImages, 
-                                        image: newImages.length > 0 ? newImages[0] : '/placeholder.jpg' 
-                                      });
-                                      setConfirmModal(prev => ({ ...prev, isOpen: false }));
-                                      triggerToast("Image removed from gallery", "info");
-                                    }
-                                  });
-                                }}
-                                style={{ 
-                                  position: "absolute", top: "4px", right: "4px", background: "#ef4444", 
-                                  color: "white", border: "none", borderRadius: "50%", width: "20px", height: "20px", 
-                                  display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", 
-                                  fontSize: "0.7rem", zIndex: 10
-                                }}
-                              >
-                                <i className="fa-solid fa-xmark"></i>
-                              </button>
-                            </div>
-
-                            {/* Reordering & Align Toolbar */}
-                            <div style={{ display: "flex", gap: "2px", background: "#0f172a", padding: "2px" }}>
-                              <button 
-                                type="button"
-                                title="Move Left"
-                                disabled={idx === 0}
-                                onClick={() => {
-                                  if (idx === 0) return;
-                                  const arr = [...currentImages];
-                                  const temp = arr[idx];
-                                  arr[idx] = arr[idx - 1];
-                                  arr[idx - 1] = temp;
-                                  setEditingProduct({ ...editingProduct, images: arr, image: arr[0] });
-                                }}
-                                style={{ flex: 1, background: idx === 0 ? "#334155" : "#1e293b", color: "#fff", border: "none", borderRadius: "3px", padding: "3px 0", fontSize: "0.65rem", cursor: idx === 0 ? "not-allowed" : "pointer" }}
-                              >
-                                ◀
-                              </button>
-
-                              <button 
-                                type="button"
-                                title="Adjust Alignment & Fit"
-                                onClick={() => {
-                                  setAligningImage({
-                                    url: imgUrl,
-                                    index: idx,
-                                    fit: imgConfig.fit || 'cover',
-                                    x: imgConfig.x !== undefined ? imgConfig.x : 50,
-                                    y: imgConfig.y !== undefined ? imgConfig.y : 50,
-                                    zoom: imgConfig.zoom !== undefined ? imgConfig.zoom : 1
-                                  });
-                                }}
-                                style={{ flex: 1.5, background: "#2563eb", color: "#fff", border: "none", borderRadius: "3px", padding: "3px 0", fontSize: "0.62rem", fontWeight: "600", cursor: "pointer" }}
-                              >
-                                Align
-                              </button>
-
-                              <button 
-                                type="button"
-                                title="Move Right"
-                                disabled={idx === currentImages.length - 1}
-                                onClick={() => {
-                                  if (idx >= currentImages.length - 1) return;
-                                  const arr = [...currentImages];
-                                  const temp = arr[idx];
-                                  arr[idx] = arr[idx + 1];
-                                  arr[idx + 1] = temp;
-                                  setEditingProduct({ ...editingProduct, images: arr, image: arr[0] });
-                                }}
-                                style={{ flex: 1, background: idx === currentImages.length - 1 ? "#334155" : "#1e293b", color: "#fff", border: "none", borderRadius: "3px", padding: "3px 0", fontSize: "0.65rem", cursor: idx === currentImages.length - 1 ? "not-allowed" : "pointer" }}
-                              >
-                                ▶
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      });
-                    })()}
-                  </div>
-                </div>
-
-                <div className="form-group full-width">
-                  <span className="form-label" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span>Upload New / Additional Images (Max 5 Total)</span>
-                    <span style={{ fontSize: "0.75rem", color: (editingProduct.images?.length || 0) >= 5 ? "#ef4444" : "#059669", fontWeight: "700" }}>
-                      {(editingProduct.images?.length || 0)}/5 Used
-                    </span>
-                  </span>
-                  <input 
-                    type="file" 
-                    multiple 
-                    accept="image/png, image/jpeg, image/jpg, image/webp"
-                    onChange={(e) => {
-                      const files = Array.from(e.target.files);
-                      const currentCount = editingProduct.images?.length || 0;
-                      const availableSlots = 5 - currentCount;
-                      if (availableSlots <= 0) {
-                        triggerToast("Maximum limit of 5 images per product reached! Remove an existing image first.", "warning");
-                        setSingleUploadImages([]);
-                        return;
-                      }
-                      if (files.length > availableSlots) {
-                        triggerToast(`Maximum 5 images allowed per product. Only the first ${availableSlots} selected image(s) will be uploaded.`, "warning");
-                        setSingleUploadImages(files.slice(0, availableSlots));
-                      } else {
-                        setSingleUploadImages(files);
-                      }
-                    }}
-                    disabled={isSingleUploading || (editingProduct.images?.length || 0) >= 5}
-                    className="form-input"
-                  />
-                  {(editingProduct.images?.length || 0) >= 5 ? (
-                    <p style={{ margin: "6px 0 0 0", fontSize: "0.8rem", color: "#ef4444", fontWeight: "600" }}>
-                      <i className="fa-solid fa-circle-exclamation"></i> Maximum 5 images limit reached. Remove an existing image to upload new ones.
-                    </p>
-                  ) : singleUploadImages.length > 0 && (
-                    <p style={{ margin: "6px 0 0 0", fontSize: "0.8rem", color: "#059669", fontWeight: "500" }}>
-                      <i className="fa-solid fa-circle-check"></i> {singleUploadImages.length} new image(s) ready to insert (Total will be {((editingProduct.images?.length || 0) + singleUploadImages.length)}/5)
-                    </p>
-                  )}
-                </div>
-                
-                <div className="form-group full-width" style={{ display: "flex", flexWrap: "wrap", gap: "25px", alignItems: "center", margin: "5px 0" }}>
-                  <label className="filter-checkbox-label">
-                    <input 
-                      type="checkbox" 
-                      checked={editingProduct.fragile}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, fragile: e.target.checked })}
-                    />
-                    <span>Fragile Handling</span>
-                  </label>
-                  <label className="filter-checkbox-label">
-                    <input 
-                      type="checkbox" 
-                      checked={editingProduct.microwave}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, microwave: e.target.checked })}
-                    />
-                    <span>Microwave Safe</span>
-                  </label>
-
-                  <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "10px" }}>
-                    <span style={{ fontSize: "0.82rem", fontWeight: "700", color: "#334155" }}>Warranty:</span>
-                    <select 
-                      className="sort-select"
-                      style={{ padding: "6px 12px", borderRadius: "6px" }}
-                      value={(editingProduct.warranty && !["No Warranty", "6 Months Brand Warranty", "1 Year Brand Warranty", "2 Years Replacement Warranty", "5 Years Orient Guarantee", "Lifetime Craftsmanship Warranty"].includes(editingProduct.warranty)) ? "Custom" : (editingProduct.warranty || "No Warranty")}
-                      onChange={(e) => {
-                        if (e.target.value === "Custom") {
-                          setEditingProduct({ ...editingProduct, warranty: "" });
-                        } else {
-                          setEditingProduct({ ...editingProduct, warranty: e.target.value });
-                        }
-                      }}
-                    >
-                      <option value="No Warranty">No Warranty</option>
-                      <option value="6 Months Brand Warranty">6 Months Brand Warranty</option>
-                      <option value="1 Year Brand Warranty">1 Year Brand Warranty</option>
-                      <option value="2 Years Replacement Warranty">2 Years Replacement Warranty</option>
-                      <option value="5 Years Orient Guarantee">5 Years Orient Guarantee</option>
-                      <option value="Lifetime Craftsmanship Warranty">Lifetime Craftsmanship Warranty</option>
-                      <option value="Custom">Custom</option>
-                    </select>
-                    {(editingProduct.warranty !== undefined && !["No Warranty", "6 Months Brand Warranty", "1 Year Brand Warranty", "2 Years Replacement Warranty", "5 Years Orient Guarantee", "Lifetime Craftsmanship Warranty"].includes(editingProduct.warranty)) && (
-                      <input 
-                        type="text"
-                        value={editingProduct.warranty}
-                        onChange={(e) => setEditingProduct({ ...editingProduct, warranty: e.target.value })}
-                        placeholder="e.g. 3 Months Warranty"
-                        style={{ padding: "6px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "0.85rem", width: "180px" }}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {/* Hot Deal Toggle */}
-                <div className="form-group full-width" style={{
-                  background: editingProduct.is_hot_deal ? "linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%)" : "#f8fafc",
-                  padding: "1rem",
-                  borderRadius: "12px",
-                  border: editingProduct.is_hot_deal ? "1.5px solid #ef4444" : "1.5px solid #cbd5e1",
-                  transition: "all 0.2s ease",
-                  marginBottom: "12px"
-                }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-                    <h4 style={{ margin: 0, fontSize: "0.95rem", color: "#1e293b", display: "flex", alignItems: "center", gap: "8px" }}>
-                      <i className="fa-solid fa-fire" style={{ color: editingProduct.is_hot_deal ? "#ef4444" : "#94a3b8" }}></i> 
-                      <span>Hot Deal (Today's Sale)</span>
-                    </h4>
-
-                    <label style={{ 
-                      display: "inline-flex", 
-                      alignItems: "center", 
-                      gap: "8px", 
-                      cursor: "pointer", 
-                      fontSize: "0.78rem", 
-                      fontWeight: "800", 
-                      backgroundColor: editingProduct.is_hot_deal ? "#fee2e2" : "#f1f5f9",
-                      color: editingProduct.is_hot_deal ? "#b91c1c" : "#64748b",
-                      padding: "4px 12px",
-                      borderRadius: "20px",
-                      border: editingProduct.is_hot_deal ? "1px solid #fca5a5" : "1px solid #cbd5e1",
-                      userSelect: "none"
-                    }}>
-                      <input 
-                        type="checkbox" 
-                        checked={Boolean(editingProduct.is_hot_deal)}
-                        onChange={(e) => setEditingProduct({ ...editingProduct, is_hot_deal: e.target.checked })}
-                        style={{ accentColor: "#ef4444", width: "16px", height: "16px", cursor: "pointer" }}
-                      />
-                      <span>{editingProduct.is_hot_deal ? "🔥 ACTIVE IN SALE" : "NOT IN SALE"}</span>
-                    </label>
-                  </div>
-                  <p style={{ margin: "6px 0 0 0", fontSize: "0.78rem", color: "#64748b" }}>
-                    {editingProduct.is_hot_deal 
-                      ? "This product will be prominently featured on the Homepage under Today's Hot Deals." 
-                      : "Turn this ON to feature this product in the Hot Deals section on the homepage."}
-                  </p>
-                </div>
-
-                {/* Product Video / Reel Showcase with ON/OFF Toggle Switch */}
-                <div className="form-group full-width" style={{ 
-                  background: editingProduct.video_enabled ? "linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%)" : "#f8fafc", 
-                  padding: "1rem", 
-                  borderRadius: "12px", 
-                  border: editingProduct.video_enabled ? "1.5px solid #3b82f6" : "1.5px solid #cbd5e1",
-                  transition: "all 0.2s ease"
-                }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", flexWrap: "wrap", gap: "10px" }}>
-                    <h4 style={{ margin: 0, fontSize: "0.95rem", color: "#1e293b", display: "flex", alignItems: "center", gap: "8px" }}>
-                      <i className="fa-solid fa-video" style={{ color: editingProduct.video_enabled ? "#2563eb" : "#94a3b8" }}></i> 
-                      <span>Product Video & Reel Showcase</span>
-                    </h4>
-
-                    {/* Toggle Switch */}
-                    <label style={{ 
-                      display: "inline-flex", 
-                      alignItems: "center", 
-                      gap: "8px", 
-                      cursor: "pointer", 
-                      fontSize: "0.78rem", 
-                      fontWeight: "800", 
-                      backgroundColor: editingProduct.video_enabled ? "#dbeafe" : "#f1f5f9",
-                      color: editingProduct.video_enabled ? "#1d4ed8" : "#64748b",
-                      padding: "4px 12px",
-                      borderRadius: "20px",
-                      border: editingProduct.video_enabled ? "1px solid #93c5fd" : "1px solid #cbd5e1",
-                      userSelect: "none"
-                    }}>
-                      <input 
-                        type="checkbox" 
-                        checked={Boolean(editingProduct.video_enabled)}
-                        onChange={(e) => setEditingProduct({ ...editingProduct, video_enabled: e.target.checked })}
-                        style={{ accentColor: "#2563eb", width: "16px", height: "16px", cursor: "pointer" }}
-                      />
-                      <span>{editingProduct.video_enabled ? "SHOWCASE ENABLED (ON)" : "DISABLED (OFF)"}</span>
-                    </label>
-                  </div>
-
-                  <p style={{ margin: "0 0 12px 0", fontSize: "0.78rem", color: "#64748b" }}>
-                    {editingProduct.video_enabled 
-                      ? "Paste live Instagram Reel or YouTube Video link to display video player in customer modal." 
-                      : "Video demo is currently turned OFF. Toggle ON if you wish to attach a video demo."}
-                  </p>
-
-                  {editingProduct.video_enabled && (
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                      <div className="form-group">
-                        <span className="form-label" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.8rem" }}>
-                          <i className="fa-brands fa-instagram" style={{ color: "#e1306c" }}></i> Instagram Reel / Post URL
-                        </span>
-                        <input 
-                          type="url" 
-                          className="form-input" 
-                          placeholder="https://www.instagram.com/reel/..."
-                          value={editingProduct.instagram_url || ""}
-                          onChange={(e) => setEditingProduct({ ...editingProduct, instagram_url: e.target.value })}
-                        />
-                      </div>
-
-                      <div className="form-group">
-                        <span className="form-label" style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.8rem" }}>
-                          <i className="fa-brands fa-youtube" style={{ color: "#ff0000" }}></i> YouTube Video / Shorts URL
-                        </span>
-                        <input 
-                          type="url" 
-                          className="form-input" 
-                          placeholder="https://www.youtube.com/watch?v=..."
-                          value={editingProduct.youtube_url || ""}
-                          onChange={(e) => setEditingProduct({ ...editingProduct, youtube_url: e.target.value })}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Customer Reviews Management Box */}
-                <div className="form-group full-width" style={{ background: "#f8fafc", padding: "1rem", borderRadius: "10px", border: "1.5px solid #cbd5e1" }}>
-                  <h4 style={{ margin: "0 0 10px 0", fontSize: "0.95rem", color: "#334155", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <i className="fa-solid fa-star" style={{ color: "#f59e0b" }}></i> Customer Reviews Management
-                  </h4>
-                  
-                  {/* Manual Review Injection */}
-                  <div style={{ padding: "12px", backgroundColor: "#fff", borderRadius: "8px", border: "1px solid #cbd5e1", marginBottom: "1rem" }}>
-                    <span className="modal-meta-label" style={{ fontSize: "0.75rem", marginBottom: "8px" }}>Inject Custom Review</span>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 100px", gap: "10px", marginBottom: "8px" }}>
-                      <input 
-                        type="text" 
-                        className="form-input" 
-                        placeholder="Reviewer Name (e.g. Ananya Sharma)"
-                        value={newReviewAuthor}
-                        onChange={(e) => setNewReviewAuthor(e.target.value)}
-                        style={{ width: "100%" }}
-                      />
-                      <select 
-                        className="sort-select" 
-                        value={newReviewRating} 
-                        onChange={(e) => setNewReviewRating(parseInt(e.target.value))}
-                        style={{ width: "100%", padding: "8px" }}
-                      >
-                        <option value="5">5 ★★★★★</option>
-                        <option value="4">4 ★★★★</option>
-                        <option value="3">3 ★★★</option>
-                      </select>
-                    </div>
-                    <textarea 
-                      rows="2" 
-                      className="form-input" 
-                      placeholder="Write customer review comment..."
-                      style={{ resize: "vertical", width: "100%" }}
-                      value={newReviewText}
-                      onChange={(e) => setNewReviewText(e.target.value)}
-                    />
-                    <button 
-                      type="button"
-                      className="btn btn-outline btn-sm btn-full" 
-                      style={{ marginTop: "8px", padding: "6px" }}
-                      onClick={handleAddReviewManually}
-                    >
-                      + Insert Customer Review
-                    </button>
-                  </div>
-
-                  {/* Attached Reviews List with Delete */}
-                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    {(!editingProduct.reviews || editingProduct.reviews.length === 0) ? (
-                      <p style={{ fontStyle: "italic", fontSize: "0.8rem", color: "#64748b", margin: 0 }}>No customer reviews attached.</p>
-                    ) : (
-                      editingProduct.reviews.map((rev, rIdx) => (
-                        <div key={rev.id || rIdx} style={{ fontSize: "0.83rem", padding: "10px 12px", background: "#fff", borderRadius: "6px", border: "1px solid #cbd5e1" }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontWeight: "600", marginBottom: "4px", color: "#1e293b" }}>
-                            <span>{rev.reviewerName} ({rev.rating}★)</span>
-                            <button 
-                              type="button"
-                              onClick={() => {
-                                setConfirmModal({
-                                  isOpen: true,
-                                  title: "Delete Customer Review",
-                                  message: `Are you sure you want to delete the review by "${rev.reviewerName}" (${rev.rating}★)?`,
-                                  subMessage: "This review will be permanently removed from this product's page.",
-                                  confirmText: "Delete Review",
-                                  cancelText: "Cancel",
-                                  type: "danger",
-                                  isLoading: false,
-                                  onConfirm: () => {
-                                    const updatedRevs = editingProduct.reviews.filter((_, i) => i !== rIdx);
-                                    setEditingProduct({ ...editingProduct, reviews: updatedRevs });
-                                    setConfirmModal(prev => ({ ...prev, isOpen: false }));
-                                    triggerToast("Review deleted", "info");
-                                  }
-                                });
-                              }}
-                              style={{ background: "#fef2f2", border: "1px solid #fca5a5", color: "#ef4444", borderRadius: "4px", padding: "2px 8px", cursor: "pointer", fontSize: "0.75rem", fontWeight: "700" }}
-                            >
-                              <i className="fa-solid fa-trash-can"></i> Delete
-                            </button>
-                          </div>
-                          <p style={{ color: "#475569", margin: 0 }}>{rev.comment}</p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-
+                <button
+                  type="button"
+                  className="ep-close-btn"
+                  onClick={() => { setEditingProduct(null); setSingleUploadImages([]); }}
+                  aria-label="Close modal"
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
               </div>
 
-              <button 
-                type="submit" 
-                className="btn btn-primary btn-full" 
-                disabled={isSingleUploading}
-                style={{ 
-                  padding: "14px", 
-                  fontSize: "1.05rem", 
-                  borderRadius: "8px", 
-                  fontWeight: "600"
-                }}
-              >
-                {isSingleUploading ? (
-                  <span><i className="fa-solid fa-spinner fa-spin" style={{ marginRight: "8px" }}></i> Saving Changes...</span>
-                ) : (
-                  <span><i className="fa-solid fa-floppy-disk" style={{ marginRight: "8px" }}></i> Save Product Updates</span>
-                )}
-              </button>
+              {/* Scrollable Body (only this scrolls) */}
+              <div className="ep-body">
+                <div className="ep-grid">
+                  {/* LEFT COLUMN (~65%) */}
+                  <div className="ep-col">
+                    {/* 1. Basic Information */}
+                    <div className="ep-card">
+                      <h3 className="ep-card-title">
+                        <span className="ep-card-title-left"><i className="fa-solid fa-circle-info"></i> Basic information</span>
+                      </h3>
+                      <div className="ep-field">
+                        <label className="ep-label">Product name</label>
+                        <input
+                          type="text"
+                          className="ep-input"
+                          value={editingProduct.name}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                        />
+                      </div>
+                      <div className="ep-field">
+                        <label className="ep-label">Description</label>
+                        <textarea
+                          className="ep-textarea"
+                          rows="3"
+                          placeholder="Enter detailed description here..."
+                          value={editingProduct.description || ""}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, description: e.target.value })}
+                        />
+                      </div>
+                      <div className="ep-field">
+                        <label className="ep-label" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span>Search tags / keywords</span>
+                          <span style={{ fontSize: "12px", color: "#6B7280", fontWeight: 400 }}>Comma-separated</span>
+                        </label>
+                        <input
+                          type="text"
+                          className="ep-input"
+                          placeholder="e.g. mug, blue, cup, premium, ceramic, handmade"
+                          value={editingProduct.search_tags || ""}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, search_tags: e.target.value })}
+                        />
+                        <span style={{ fontSize: "12px", color: "#6B7280", marginTop: "4px", display: "block" }}>
+                          Keywords help customers discover this product when searching in the catalog.
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 2. Pricing and GST */}
+                    <div className="ep-card">
+                      <h3 className="ep-card-title">
+                        <span className="ep-card-title-left"><i className="fa-solid fa-indian-rupee-sign"></i> Pricing and GST</span>
+                      </h3>
+                      <div className="ep-row-4">
+                        <div>
+                          <label className="ep-label">MRP (₹)</label>
+                          <input
+                            type="number"
+                            className="ep-input"
+                            value={editingProduct.mrp || ""}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, mrp: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <label className="ep-label">Selling price (₹)</label>
+                          <input
+                            type="number"
+                            className="ep-input"
+                            value={editingProduct.price}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, price: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <label className="ep-label">Discount (%)</label>
+                          <input
+                            type="number"
+                            className="ep-input"
+                            value={editingProduct.mrp && editingProduct.price && Number(editingProduct.mrp) > Number(editingProduct.price) ? Math.round(((Number(editingProduct.mrp) - Number(editingProduct.price)) / Number(editingProduct.mrp)) * 100) : ""}
+                            onChange={(e) => {
+                              const pct = parseFloat(e.target.value);
+                              if (!isNaN(pct) && editingProduct.mrp) {
+                                const newPrice = Number(editingProduct.mrp) - (Number(editingProduct.mrp) * (pct / 100));
+                                setEditingProduct({ ...editingProduct, price: Math.round(newPrice).toString() });
+                              }
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <label className="ep-label">GST rate (%)</label>
+                          <select
+                            className="ep-select"
+                            value={editingProduct.gst !== undefined && editingProduct.gst !== null && editingProduct.gst !== "" ? String(editingProduct.gst) : "18"}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, gst: e.target.value })}
+                          >
+                            <option value="5">5% GST</option>
+                            <option value="18">18% GST</option>
+                            <option value="0">0% (Exempted)</option>
+                            <option value="12">12% GST</option>
+                            <option value="28">28% GST</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="ep-summary-strip">
+                        <div>
+                          <label className="ep-label">Base price (excl. GST)</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            className="ep-input"
+                            placeholder="Auto-calculated"
+                            value={editingProduct.price ? ((Number(editingProduct.price) * 100) / (100 + Number(editingProduct.gst ?? 18))).toFixed(2) : ""}
+                            onChange={(e) => {
+                              const base = parseFloat(e.target.value);
+                              const gstRate = Number(editingProduct.gst ?? 18);
+                              if (!isNaN(base) && base >= 0) {
+                                const selling = Math.round(base * (1 + gstRate / 100) * 100) / 100;
+                                setEditingProduct({ ...editingProduct, price: selling.toString() });
+                              } else if (e.target.value === "") {
+                                setEditingProduct({ ...editingProduct, price: "" });
+                              }
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <label className="ep-label">GST amount ({Number(editingProduct.gst ?? 18)}%)</label>
+                          <div className="ep-stat-pill gst">
+                            ₹{editingProduct.price ? (Number(editingProduct.price) - (Number(editingProduct.price) * 100) / (100 + Number(editingProduct.gst ?? 18))).toFixed(2) : "0.00"}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3. Inventory (2x2 Grid) */}
+                    <div className="ep-card">
+                      <h3 className="ep-card-title">
+                        <span className="ep-card-title-left"><i className="fa-solid fa-boxes-stacked"></i> Inventory</span>
+                      </h3>
+                      <div className="ep-row-2">
+                        <div>
+                          <label className="ep-label">Stock units</label>
+                          <input
+                            type="number"
+                            className="ep-input"
+                            value={editingProduct.stock}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, stock: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <label className="ep-label">Stock status</label>
+                          <select
+                            className="ep-select"
+                            value={editingProduct.stockStatus || "Available"}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, stockStatus: e.target.value })}
+                          >
+                            <option value="Available">Available</option>
+                            <option value="Out of Stock">Out of Stock</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="ep-label">Barcode</label>
+                          <input
+                            type="text"
+                            className="ep-input"
+                            value={editingProduct.barcode || ""}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, barcode: e.target.value })}
+                          />
+                        </div>
+                        <div>
+                          <label className="ep-label">HSN code</label>
+                          <input
+                            type="text"
+                            className="ep-input"
+                            value={editingProduct.hsn || ""}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, hsn: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 4. Images */}
+                    <div className="ep-card">
+                      <h3 className="ep-card-title">
+                        <span className="ep-card-title-left"><i className="fa-solid fa-images"></i> Images</span>
+                        <span style={{
+                          fontSize: "0.72rem",
+                          fontWeight: 700,
+                          padding: "3px 10px",
+                          borderRadius: "999px",
+                          backgroundColor: (editingProduct.images?.length || 0) >= 5 ? "#FEF2F2" : "#ECFDF5",
+                          color: (editingProduct.images?.length || 0) >= 5 ? "#DC2626" : "#047857",
+                          border: (editingProduct.images?.length || 0) >= 5 ? "1px solid #FECACA" : "1px solid #A7F3D0"
+                        }}>
+                          {Math.min(5, editingProduct.images?.length || (editingProduct.image && editingProduct.image !== '/placeholder.jpg' ? 1 : 0))}/5 used
+                        </span>
+                      </h3>
+
+                      <p style={{ margin: "0 0 12px 0", fontSize: "12.5px", color: "#6B7280" }}>
+                        Position #1 is used as the cover image across the store. Use arrows to reorder.
+                      </p>
+
+                      <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", padding: "12px", backgroundColor: "#F6F7F9", borderRadius: "10px", border: "1px solid #E5E7EB", marginBottom: "14px" }}>
+                        {(() => {
+                          const currentImages = editingProduct.images?.length > 0 ? editingProduct.images : (editingProduct.image && editingProduct.image !== '/placeholder.jpg' ? [editingProduct.image] : []);
+                          if (currentImages.length === 0) {
+                            return <p style={{ fontSize: "0.85rem", color: "#6B7280", margin: 0 }}>No images currently attached to this product.</p>;
+                          }
+                          const settingsMap = editingProduct.image_settings || {};
+                          return currentImages.map((imgUrl, idx) => {
+                            const imgConfig = settingsMap[imgUrl] || { fit: 'cover', x: 50, y: 50 };
+                            return (
+                              <div key={idx} style={{ position: "relative", width: "106px", height: "118px", borderRadius: "8px", overflow: "hidden", border: idx === 0 ? "2px solid #14213D" : "1px solid #E5E7EB", backgroundColor: "#FFFFFF", display: "flex", flexDirection: "column" }}>
+                                <div style={{ position: "absolute", top: "4px", left: "4px", background: idx === 0 ? "#14213D" : "rgba(17, 24, 39, 0.72)", color: "#FFFFFF", padding: "2px 6px", borderRadius: "4px", fontSize: "0.64rem", fontWeight: 700, zIndex: 10 }}>
+                                  {idx === 0 ? "Cover" : `#${idx + 1}`}
+                                </div>
+                                <div style={{ position: "relative", flex: 1, overflow: "hidden" }}>
+                                  <img
+                                    src={imgUrl}
+                                    alt={`Product ${idx}`}
+                                    style={{
+                                      width: "100%",
+                                      height: "100%",
+                                      objectFit: imgConfig.fit || "cover",
+                                      objectPosition: `${imgConfig.x ?? 50}% ${imgConfig.y ?? 50}%`,
+                                      transform: imgConfig.zoom && imgConfig.zoom !== 1 ? `scale(${imgConfig.zoom})` : 'none'
+                                    }}
+                                  />
+                                  <button
+                                    type="button"
+                                    title="Delete Image"
+                                    onClick={() => {
+                                      setConfirmModal({
+                                        isOpen: true,
+                                        title: "Remove Image",
+                                        message: "Are you sure you want to remove this photo from the product gallery?",
+                                        subMessage: "The image will be removed once you click Save Changes.",
+                                        confirmText: "Remove Image",
+                                        cancelText: "Cancel",
+                                        type: "warning",
+                                        item: {
+                                          image: currentImages[idx],
+                                          name: `Gallery Image #${idx + 1}`
+                                        },
+                                        isLoading: false,
+                                        onConfirm: () => {
+                                          const newImages = currentImages.filter((_, i) => i !== idx);
+                                          setEditingProduct({
+                                            ...editingProduct,
+                                            images: newImages,
+                                            image: newImages.length > 0 ? newImages[0] : '/placeholder.jpg'
+                                          });
+                                          setConfirmModal(prev => ({ ...prev, isOpen: false }));
+                                          triggerToast("Image removed from gallery", "info");
+                                        }
+                                      });
+                                    }}
+                                    style={{
+                                      position: "absolute", top: "4px", right: "4px", background: "#DC2626",
+                                      color: "#FFFFFF", border: "none", borderRadius: "50%", width: "20px", height: "20px",
+                                      display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
+                                      fontSize: "0.68rem", zIndex: 10
+                                    }}
+                                  >
+                                    <i className="fa-solid fa-xmark"></i>
+                                  </button>
+                                </div>
+                                <div style={{ display: "flex", gap: "2px", background: "#14213D", padding: "2px" }}>
+                                  <button
+                                    type="button"
+                                    title="Move Left"
+                                    disabled={idx === 0}
+                                    onClick={() => {
+                                      if (idx === 0) return;
+                                      const arr = [...currentImages];
+                                      const temp = arr[idx];
+                                      arr[idx] = arr[idx - 1];
+                                      arr[idx - 1] = temp;
+                                      setEditingProduct({ ...editingProduct, images: arr, image: arr[0] });
+                                    }}
+                                    style={{ flex: 1, background: idx === 0 ? "#334155" : "#1E325C", color: "#FFFFFF", border: "none", borderRadius: "3px", padding: "3px 0", fontSize: "0.65rem", cursor: idx === 0 ? "not-allowed" : "pointer" }}
+                                  >
+                                    ◀
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title="Adjust Alignment & Fit"
+                                    onClick={() => {
+                                      setAligningImage({
+                                        url: imgUrl,
+                                        index: idx,
+                                        fit: imgConfig.fit || 'cover',
+                                        x: imgConfig.x !== undefined ? imgConfig.x : 50,
+                                        y: imgConfig.y !== undefined ? imgConfig.y : 50,
+                                        zoom: imgConfig.zoom !== undefined ? imgConfig.zoom : 1
+                                      });
+                                    }}
+                                    style={{ flex: 1.5, background: "#C9962B", color: "#FFFFFF", border: "none", borderRadius: "3px", padding: "3px 0", fontSize: "0.62rem", fontWeight: 600, cursor: "pointer" }}
+                                  >
+                                    Align
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title="Move Right"
+                                    disabled={idx === currentImages.length - 1}
+                                    onClick={() => {
+                                      if (idx >= currentImages.length - 1) return;
+                                      const arr = [...currentImages];
+                                      const temp = arr[idx];
+                                      arr[idx] = arr[idx + 1];
+                                      arr[idx + 1] = temp;
+                                      setEditingProduct({ ...editingProduct, images: arr, image: arr[0] });
+                                    }}
+                                    style={{ flex: 1, background: idx === currentImages.length - 1 ? "#334155" : "#1E325C", color: "#FFFFFF", border: "none", borderRadius: "3px", padding: "3px 0", fontSize: "0.65rem", cursor: idx === currentImages.length - 1 ? "not-allowed" : "pointer" }}
+                                  >
+                                    ▶
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          });
+                        })()}
+                      </div>
+
+                      <div style={{ border: "1.5px dashed #CBD5E1", borderRadius: "10px", padding: "12px", background: "#F9FAFB" }}>
+                        <label className="ep-label">Upload new / additional images (max 5 total)</label>
+                        <input
+                          type="file"
+                          multiple
+                          accept="image/png, image/jpeg, image/jpg, image/webp"
+                          onChange={(e) => {
+                            const files = Array.from(e.target.files);
+                            const currentCount = editingProduct.images?.length || 0;
+                            const availableSlots = 5 - currentCount;
+                            if (availableSlots <= 0) {
+                              triggerToast("Maximum limit of 5 images per product reached! Remove an existing image first.", "warning");
+                              setSingleUploadImages([]);
+                              return;
+                            }
+                            if (files.length > availableSlots) {
+                              triggerToast(`Maximum 5 images allowed per product. Only the first ${availableSlots} selected image(s) will be uploaded.`, "warning");
+                              setSingleUploadImages(files.slice(0, availableSlots));
+                            } else {
+                              setSingleUploadImages(files);
+                            }
+                          }}
+                          disabled={isSingleUploading || (editingProduct.images?.length || 0) >= 5}
+                          style={{ width: "100%", fontSize: "0.82rem", color: "#374151" }}
+                        />
+                        {(editingProduct.images?.length || 0) >= 5 ? (
+                          <p style={{ margin: "6px 0 0 0", fontSize: "0.78rem", color: "#DC2626", fontWeight: 600 }}>
+                            <i className="fa-solid fa-circle-exclamation"></i> Maximum 5 images limit reached. Remove an existing image to upload new ones.
+                          </p>
+                        ) : singleUploadImages.length > 0 && (
+                          <p style={{ margin: "6px 0 0 0", fontSize: "0.78rem", color: "#047857", fontWeight: 500 }}>
+                            <i className="fa-solid fa-circle-check"></i> {singleUploadImages.length} new image(s) ready to insert (Total will be {((editingProduct.images?.length || 0) + singleUploadImages.length)}/5)
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* 5. Customer Reviews (Collapsible) */}
+                    <details className="ep-card" style={{ padding: "16px 20px" }}>
+                      <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: "0.92rem", color: "#111827", listStyle: "none", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                          <i className="fa-solid fa-star" style={{ color: "#C9962B" }}></i>
+                          Customer reviews ({editingProduct.reviews?.length || 0})
+                        </span>
+                        <span style={{ fontSize: "0.75rem", color: "#6B7280", fontWeight: 500 }}>Click to expand</span>
+                      </summary>
+
+                      <div style={{ marginTop: "14px" }}>
+                        <div style={{ padding: "12px", backgroundColor: "#F6F7F9", borderRadius: "10px", border: "1px solid #E5E7EB", marginBottom: "12px" }}>
+                          <label className="ep-label" style={{ fontWeight: 600, color: "#111827", marginBottom: "8px" }}>Add custom review</label>
+                          <div style={{ display: "grid", gridTemplateColumns: "1fr 145px", gap: "10px", marginBottom: "10px" }}>
+                            <input
+                              type="text"
+                              className="ep-input"
+                              placeholder="Reviewer name (e.g. Ananya Sharma)"
+                              value={newReviewAuthor}
+                              onChange={(e) => setNewReviewAuthor(e.target.value)}
+                            />
+                            <select
+                              className="ep-select"
+                              value={newReviewRating}
+                              onChange={(e) => setNewReviewRating(parseInt(e.target.value))}
+                            >
+                              <option value="5">5 ★★★★★</option>
+                              <option value="4">4 ★★★★</option>
+                              <option value="3">3 ★★★</option>
+                            </select>
+                          </div>
+                          <textarea
+                            rows="2"
+                            className="ep-textarea"
+                            placeholder="Write customer review comment..."
+                            value={newReviewText}
+                            onChange={(e) => setNewReviewText(e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className="ep-btn-cancel"
+                            style={{ marginTop: "8px", width: "100%", borderColor: "#CBD5E1", color: "#14213D" }}
+                            onClick={handleAddReviewManually}
+                          >
+                            + Insert customer review
+                          </button>
+                        </div>
+
+                        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                          {(!editingProduct.reviews || editingProduct.reviews.length === 0) ? (
+                            <p style={{ fontStyle: "italic", fontSize: "0.82rem", color: "#6B7280", margin: 0 }}>No customer reviews attached.</p>
+                          ) : (
+                            editingProduct.reviews.map((rev, rIdx) => (
+                              <div key={rev.id || rIdx} style={{ fontSize: "0.83rem", padding: "10px 12px", background: "#FFFFFF", borderRadius: "8px", border: "1px solid #E5E7EB" }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontWeight: 600, marginBottom: "4px", color: "#111827" }}>
+                                  <span>{rev.reviewerName} ({rev.rating}★)</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setConfirmModal({
+                                        isOpen: true,
+                                        title: "Delete Customer Review",
+                                        message: `Are you sure you want to delete the review by "${rev.reviewerName}" (${rev.rating}★)?`,
+                                        subMessage: "This review will be permanently removed from this product's page.",
+                                        confirmText: "Delete Review",
+                                        cancelText: "Cancel",
+                                        type: "danger",
+                                        isLoading: false,
+                                        onConfirm: () => {
+                                          const updatedRevs = editingProduct.reviews.filter((_, i) => i !== rIdx);
+                                          setEditingProduct({ ...editingProduct, reviews: updatedRevs });
+                                          setConfirmModal(prev => ({ ...prev, isOpen: false }));
+                                          triggerToast("Review deleted", "info");
+                                        }
+                                      });
+                                    }}
+                                    style={{ background: "#FEF2F2", border: "1px solid #FECACA", color: "#DC2626", borderRadius: "6px", padding: "2px 8px", cursor: "pointer", fontSize: "0.74rem", fontWeight: 600 }}
+                                  >
+                                    <i className="fa-solid fa-trash-can"></i> Delete
+                                  </button>
+                                </div>
+                                <p style={{ color: "#4B5563", margin: 0 }}>{rev.comment}</p>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+
+                  {/* RIGHT COLUMN (~35%) */}
+                  <div className="ep-col">
+                    {/* 1. Category */}
+                    <div className="ep-card">
+                      <h3 className="ep-card-title">
+                        <span className="ep-card-title-left"><i className="fa-solid fa-folder-tree"></i> Category</span>
+                      </h3>
+                      <div className="ep-field">
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                          <label className="ep-label" style={{ marginBottom: 0 }}>Department</label>
+                          {isEditCustomDept && (
+                            <button
+                              type="button"
+                              onClick={() => { setIsEditCustomDept(false); setEditingProduct({ ...editingProduct, department: allDepartments[0] || "Crockery & Dining" }); }}
+                              style={{ background: "none", border: "none", color: "#14213D", fontSize: "0.72rem", cursor: "pointer", fontWeight: 600 }}
+                            >
+                              Select existing
+                            </button>
+                          )}
+                        </div>
+                        {isEditCustomDept ? (
+                          <input
+                            type="text"
+                            className="ep-input"
+                            placeholder="Type custom department..."
+                            value={editingProduct.department || ""}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, department: e.target.value })}
+                            required
+                          />
+                        ) : (
+                          <select
+                            className="ep-select"
+                            value={editingProduct.department || ""}
+                            onChange={(e) => {
+                              if (e.target.value === "__ADD_CUSTOM__") {
+                                setIsEditCustomDept(true);
+                                setEditingProduct({ ...editingProduct, department: "" });
+                              } else {
+                                setEditingProduct({ ...editingProduct, department: e.target.value });
+                              }
+                            }}
+                          >
+                            {allDepartments.map(dept => (
+                              <option key={dept} value={dept}>{dept}</option>
+                            ))}
+                            <option value="__ADD_CUSTOM__">➕ Add Custom Department...</option>
+                          </select>
+                        )}
+                      </div>
+
+                      <div className="ep-field">
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                          <label className="ep-label" style={{ marginBottom: 0 }}>Category</label>
+                          {isEditCustomCat && (
+                            <button
+                              type="button"
+                              onClick={() => { setIsEditCustomCat(false); setEditingProduct({ ...editingProduct, category: allCategories[0] || "General" }); }}
+                              style={{ background: "none", border: "none", color: "#14213D", fontSize: "0.72rem", cursor: "pointer", fontWeight: 600 }}
+                            >
+                              Select existing
+                            </button>
+                          )}
+                        </div>
+                        {isEditCustomCat ? (
+                          <input
+                            type="text"
+                            className="ep-input"
+                            placeholder="Type custom category..."
+                            value={editingProduct.category || ""}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
+                            required
+                          />
+                        ) : (
+                          <select
+                            className="ep-select"
+                            value={editingProduct.category || "General"}
+                            onChange={(e) => {
+                              if (e.target.value === "__ADD_CUSTOM__") {
+                                setIsEditCustomCat(true);
+                                setEditingProduct({ ...editingProduct, category: "" });
+                              } else {
+                                setEditingProduct({ ...editingProduct, category: e.target.value });
+                              }
+                            }}
+                          >
+                            {allCategories.map(cat => (
+                              <option key={cat} value={cat}>{cat}</option>
+                            ))}
+                            <option value="__ADD_CUSTOM__">➕ Add Custom Category...</option>
+                          </select>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* 2. Product Attributes */}
+                    <div className="ep-card">
+                      <h3 className="ep-card-title">
+                        <span className="ep-card-title-left"><i className="fa-solid fa-sliders"></i> Product attributes</span>
+                      </h3>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "14px" }}>
+                        <label className="ep-attr-row">
+                          <span>Fragile handling</span>
+                          <input
+                            type="checkbox"
+                            checked={editingProduct.fragile}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, fragile: e.target.checked })}
+                            style={{ width: "16px", height: "16px", accentColor: "#14213D", cursor: "pointer" }}
+                          />
+                        </label>
+                        <label className="ep-attr-row">
+                          <span>Microwave safe</span>
+                          <input
+                            type="checkbox"
+                            checked={editingProduct.microwave}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, microwave: e.target.checked })}
+                            style={{ width: "16px", height: "16px", accentColor: "#14213D", cursor: "pointer" }}
+                          />
+                        </label>
+                      </div>
+
+                      <div className="ep-field">
+                        <label className="ep-label">Warranty</label>
+                        <select
+                          className="ep-select"
+                          value={(editingProduct.warranty && !["No Warranty", "6 Months Brand Warranty", "1 Year Brand Warranty", "2 Years Replacement Warranty", "5 Years Orient Guarantee", "Lifetime Craftsmanship Warranty"].includes(editingProduct.warranty)) ? "Custom" : (editingProduct.warranty || "No Warranty")}
+                          onChange={(e) => {
+                            if (e.target.value === "Custom") {
+                              setEditingProduct({ ...editingProduct, warranty: "" });
+                            } else {
+                              setEditingProduct({ ...editingProduct, warranty: e.target.value });
+                            }
+                          }}
+                        >
+                          <option value="No Warranty">No Warranty</option>
+                          <option value="6 Months Brand Warranty">6 Months Brand Warranty</option>
+                          <option value="1 Year Brand Warranty">1 Year Brand Warranty</option>
+                          <option value="2 Years Replacement Warranty">2 Years Replacement Warranty</option>
+                          <option value="5 Years Orient Guarantee">5 Years Orient Guarantee</option>
+                          <option value="Lifetime Craftsmanship Warranty">Lifetime Craftsmanship Warranty</option>
+                          <option value="Custom">Custom</option>
+                        </select>
+                        {(editingProduct.warranty !== undefined && !["No Warranty", "6 Months Brand Warranty", "1 Year Brand Warranty", "2 Years Replacement Warranty", "5 Years Orient Guarantee", "Lifetime Craftsmanship Warranty"].includes(editingProduct.warranty)) && (
+                          <input
+                            type="text"
+                            className="ep-input"
+                            style={{ marginTop: "8px" }}
+                            value={editingProduct.warranty}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, warranty: e.target.value })}
+                            placeholder="e.g. 3 Months Warranty"
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    {/* 3. Visibility (Hot Deal & Product Video switches) */}
+                    <div className="ep-card">
+                      <h3 className="ep-card-title">
+                        <span className="ep-card-title-left"><i className="fa-solid fa-eye"></i> Visibility</span>
+                      </h3>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                        <div className="ep-switch-row">
+                          <div>
+                            <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "#111827" }}>Hot deal</div>
+                            <div style={{ fontSize: "12px", color: "#6B7280", marginTop: "2px" }}>
+                              {editingProduct.is_hot_deal ? "Featured in Today's Hot Deals on homepage." : "Turn ON to feature on homepage Hot Deals."}
+                            </div>
+                          </div>
+                          <label className="ep-switch" title="Toggle Hot Deal">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(editingProduct.is_hot_deal)}
+                              onChange={(e) => setEditingProduct({ ...editingProduct, is_hot_deal: e.target.checked })}
+                            />
+                            <span className="ep-slider"></span>
+                          </label>
+                        </div>
+
+                        <div className="ep-switch-row" style={{ flexDirection: "column", alignItems: "stretch" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
+                            <div>
+                              <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "#111827" }}>Product video</div>
+                              <div style={{ fontSize: "12px", color: "#6B7280", marginTop: "2px" }}>
+                                {editingProduct.video_enabled ? "Paste Instagram Reel or YouTube link below." : "Turn ON to attach a video demo."}
+                              </div>
+                            </div>
+                            <label className="ep-switch" title="Toggle Product Video">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(editingProduct.video_enabled)}
+                                onChange={(e) => setEditingProduct({ ...editingProduct, video_enabled: e.target.checked })}
+                              />
+                              <span className="ep-slider"></span>
+                            </label>
+                          </div>
+
+                          {editingProduct.video_enabled && (
+                            <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "10px", paddingTop: "10px", borderTop: "1px solid #E5E7EB" }}>
+                              <div>
+                                <label className="ep-label"><i className="fa-brands fa-instagram" style={{ color: "#e1306c", marginRight: "6px" }}></i>Instagram Reel URL</label>
+                                <input
+                                  type="url"
+                                  className="ep-input"
+                                  placeholder="https://www.instagram.com/reel/..."
+                                  value={editingProduct.instagram_url || ""}
+                                  onChange={(e) => setEditingProduct({ ...editingProduct, instagram_url: e.target.value })}
+                                />
+                              </div>
+                              <div>
+                                <label className="ep-label"><i className="fa-brands fa-youtube" style={{ color: "#ff0000", marginRight: "6px" }}></i>YouTube Video URL</label>
+                                <input
+                                  type="url"
+                                  className="ep-input"
+                                  placeholder="https://www.youtube.com/watch?v=..."
+                                  value={editingProduct.youtube_url || ""}
+                                  onChange={(e) => setEditingProduct({ ...editingProduct, youtube_url: e.target.value })}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sticky Footer */}
+              <div className="ep-footer">
+                <button
+                  type="button"
+                  className="ep-btn-cancel"
+                  onClick={() => { setEditingProduct(null); setSingleUploadImages([]); }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="ep-btn-save"
+                  disabled={isSingleUploading}
+                >
+                  {isSingleUploading ? (
+                    <span><i className="fa-solid fa-spinner fa-spin" style={{ marginRight: "6px" }}></i> Saving Changes...</span>
+                  ) : (
+                    <span><i className="fa-solid fa-floppy-disk" style={{ marginRight: "6px" }}></i> Save Product Updates</span>
+                  )}
+                </button>
+              </div>
             </form>
           </div>
         </div>

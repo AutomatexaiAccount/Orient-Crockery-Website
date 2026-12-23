@@ -83,8 +83,9 @@ export var generateInvoicePDF = async function(order) {
 
   if (hasItems) {
     itemsTableRows = o.items.map(function(item, idx) {
-      var taxable = item.price * item.qty;
-      var gstAmt  = taxable * (item.gst / 100);
+      var inclusive = item.price * item.qty;
+      var taxable   = item.gst > 0 ? (inclusive * 100) / (100 + item.gst) : inclusive;
+      var gstAmt    = inclusive - taxable;
       totalTaxable += taxable;
       totalGst     += gstAmt;
 
